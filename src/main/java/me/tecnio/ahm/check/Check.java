@@ -30,10 +30,6 @@ public abstract class Check {
 
     protected final Buffer buffer;
 
-    private final boolean punishing, setback;
-    private final List<String> punishments;
-    private final int maxVl;
-
     @Setter
     private int violations;
 
@@ -57,14 +53,27 @@ public abstract class Check {
             this.info = null;
             throw new IllegalStateException("CheckManifest has not been added to " + this.getClass().getName());
         }
+    }
 
-        final String name = this.name + "." + this.type;
-        final ConfigManager config = AntiHaxerman.get(ConfigManager.class);
+    // Read from the config each time so that /ahm reload applies to online players.
+    public final boolean isPunishing() {
+        return AntiHaxerman.get(ConfigManager.class).getPunishMap().get(getId());
+    }
 
-        this.punishing = config.getPunishMap().get(name);
-        this.setback = config.getSetbackMap().get(name);
-        this.punishments = config.getCommandsMap().get(name);
-        this.maxVl = config.getMaxViolationsMap().get(name);
+    public final boolean isSetback() {
+        return AntiHaxerman.get(ConfigManager.class).getSetbackMap().get(getId());
+    }
+
+    public final List<String> getPunishments() {
+        return AntiHaxerman.get(ConfigManager.class).getCommandsMap().get(getId());
+    }
+
+    public final int getMaxVl() {
+        return AntiHaxerman.get(ConfigManager.class).getMaxViolationsMap().get(getId());
+    }
+
+    private String getId() {
+        return this.name + "." + this.type;
     }
 
     public final boolean isEnabled() {
@@ -80,9 +89,9 @@ public abstract class Check {
 
         alertManager.handleAlert(this, debug);
 
-        if (this.setback) data.getSetbackTracker().setback();
+        if (this.isSetback()) data.getSetbackTracker().setback();
 
-        if (++this.violations >= this.maxVl) {
+        if (++this.violations >= this.getMaxVl()) {
            alertManager.handlePunishment(this);
         }
     }

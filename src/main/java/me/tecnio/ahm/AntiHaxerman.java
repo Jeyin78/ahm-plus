@@ -10,6 +10,12 @@ import me.tecnio.ahm.command.impl.AlertsCommand;
 import me.tecnio.ahm.command.impl.ChecksCommand;
 import me.tecnio.ahm.command.impl.DefaultCommand;
 import me.tecnio.ahm.command.impl.GuiCommand;
+import me.tecnio.ahm.command.impl.ReloadCommand;
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.scheduler.BukkitTask;
+import java.io.File;
+import java.io.IOException;
 import me.tecnio.ahm.command.impl.InfoCommand;
 import me.tecnio.ahm.config.ConfigManager;
 import me.tecnio.ahm.data.PlayerData;
@@ -43,6 +49,8 @@ public enum AntiHaxerman {
 
     @Getter
     private JavaPlugin plugin;
+
+    private BukkitTask violationResetTask;
 
     private PlayerDataManager dataManager;
     private CheckManager checkManager;
@@ -78,6 +86,20 @@ public enum AntiHaxerman {
         terminateManagers();
     }
 
+    /**
+     * Re-reads config.yml. Throws without changing anything if the file is not valid YAML.
+     */
+    public void reload() throws IOException, InvalidConfigurationException {
+        new YamlConfiguration().load(new File(this.plugin.getDataFolder(), "config.yml"));
+
+        this.plugin.reloadConfig();
+        registerConfiguration();
+
+        if (this.violationResetTask != null) this.violationResetTask.cancel();
+        this.violationResetTask = null;
+        scheduleViolationReset();
+    }
+
     // Bukkit cancels the task when the plugin is disabled.
     private void scheduleViolationReset() {
         final int minutes = get(ConfigManager.class).getViolationResetMinutes();
@@ -85,7 +107,7 @@ public enum AntiHaxerman {
 
         final long period = minutes * 60L * 20L;
 
-        Bukkit.getScheduler().runTaskTimer(this.plugin, this::resetViolations, period, period);
+        this.violationResetTask = Bukkit.getScheduler().runTaskTimer(this.plugin, this::resetViolations, period, period);
     }
 
     private void resetViolations() {
@@ -148,7 +170,8 @@ public enum AntiHaxerman {
                 new AlertsCommand(),
                 new InfoCommand(),
                 new ChecksCommand(),
-                new GuiCommand()
+                new GuiCommand(),
+                new ReloadCommand()
         ).forEach(ahmCommand -> {
             get(PaperCommandManager.class).registerCommand(ahmCommand);
         });

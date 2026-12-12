@@ -1,0 +1,28 @@
+package me.tecnio.ahm.check.impl.noslow;
+
+import me.tecnio.ahm.check.api.annotations.CheckManifest;
+import me.tecnio.ahm.data.PlayerData;
+import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
+
+@CheckManifest(name = "NoSlow", type = "A", description = "Detects eating while walking at normal speed.",
+        threshold = 10)
+public final class NoSlowA extends NoSlowCheck {
+
+    public NoSlowA(final PlayerData data) {
+        super(data);
+    }
+
+    @Override
+    boolean startsUsing(final ItemStack item) {
+        if (isCreative() || !item.getType().isEdible()) return false;
+
+        // A full player can only eat golden apples.
+        return item.getType() == Material.GOLDEN_APPLE || data.getPlayer().getFoodLevel() < 20;
+    }
+
+    @Override
+    int maxUseTicks() {
+        return 32;
+    }
+}

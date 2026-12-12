@@ -190,6 +190,7 @@ public final class ChecksGui implements Listener {
             case "GroundSpoof": return Material.DIAMOND_BOOTS;
             case "Hitbox": return Material.ARMOR_STAND;
             case "Interact": return Material.CHEST;
+            case "NoSlow": return Material.SOUL_SAND;
             case "Protocol": return Material.PAPER;
             case "Scaffold": return Material.BRICK;
             case "Speed": return Material.SUGAR;

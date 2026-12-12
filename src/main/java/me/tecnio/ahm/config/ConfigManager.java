@@ -1,6 +1,5 @@
 package me.tecnio.ahm.config;
 
-import com.google.common.collect.Maps;
 import lombok.Getter;
 import lombok.SneakyThrows;
 import me.tecnio.ahm.AntiHaxerman;
@@ -20,14 +19,14 @@ public final class ConfigManager {
 
     // Read from packet threads, written from the main thread.
     private final Map<String, Boolean> enabledMap = new ConcurrentHashMap<>();
-    private final Map<String, Boolean> punishMap = Maps.newHashMap();
-    private final Map<String, Integer> maxViolationsMap = Maps.newHashMap();
+    private final Map<String, Boolean> punishMap = new ConcurrentHashMap<>();
+    private final Map<String, Integer> maxViolationsMap = new ConcurrentHashMap<>();
 
-    private final Map<String, List<String>> commandsMap = Maps.newHashMap();
-    private final Map<String, Boolean> setbackMap = Maps.newHashMap();
+    private final Map<String, List<String>> commandsMap = new ConcurrentHashMap<>();
+    private final Map<String, Boolean> setbackMap = new ConcurrentHashMap<>();
 
     private String alertFormat, alertClickCommand, alertSound, banBroadcast;
-    private int autoClickerMaxCps, violationResetMinutes, maxBridgeBlocksPerSecond;
+    private int autoClickerMaxCps, violationResetMinutes;
     private double maxHorizontalSpeed, maxVerticalSpeed;
     private String violationResetMessage;
     private List<String> alertHover;
@@ -70,7 +69,8 @@ public final class ConfigManager {
             write(banning, !name.equals("FastBreak") && !name.equals("BedAura")
                     && !(name.equals("Speed") && (type.equals("C") || type.equals("D") || type.equals("E")))
                     && !(name.equals("Scaffold") && !type.equals("A"))
-                    && !(name.equals("Aura") && type.equals("D")));
+                    && !(name.equals("Aura") && type.equals("D"))
+                    && !name.equals("NoSlow"));
             write(maxVl, threshold);
             write(header + ".setback", setbackDefault);
 
@@ -93,7 +93,6 @@ public final class ConfigManager {
         write("alerts.sound", "ORB_PICKUP");
         write("violations.reset-minutes", 8);
         write("violations.reset-message", "&7[&4AHM&7] &7All violation levels have been reset.");
-        write("checks.Scaffold.E.max-blocks-per-second", 10);
         write("checks.Speed.C.max-speed", 1.0D);
         write("checks.Speed.D.max-speed", 0.6D);
 
@@ -133,7 +132,6 @@ public final class ConfigManager {
                 : config.getString("punishment.ban-broadcast");
         this.maxHorizontalSpeed = config.getDouble("checks.Speed.C.max-speed", 1.0D);
         this.maxVerticalSpeed = config.getDouble("checks.Speed.D.max-speed", 0.6D);
-        this.maxBridgeBlocksPerSecond = config.getInt("checks.Scaffold.E.max-blocks-per-second", 10);
         this.violationResetMinutes = config.getInt("violations.reset-minutes", 8);
         this.violationResetMessage = config.getString("violations.reset-message");
 
