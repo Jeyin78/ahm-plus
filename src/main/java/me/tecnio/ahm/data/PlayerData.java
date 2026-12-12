@@ -1,5 +1,7 @@
 package me.tecnio.ahm.data;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+
 import ac.artemis.packet.spigot.wrappers.GPacket;
 import cc.ghast.packet.PacketAPI;
 import lombok.Getter;
@@ -46,6 +48,8 @@ public final class PlayerData {
     private final VelocityTracker velocityTracker;
 
     private final SetbackTracker setbackTracker;
+
+    private final AtomicBoolean banAnnounced = new AtomicBoolean();
 
     private final ExemptTracker exemptTracker;
 

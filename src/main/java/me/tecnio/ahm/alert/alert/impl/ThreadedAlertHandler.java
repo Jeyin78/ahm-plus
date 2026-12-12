@@ -3,6 +3,9 @@ package me.tecnio.ahm.alert.alert.impl;
 import me.tecnio.ahm.AntiHaxerman;
 import me.tecnio.ahm.alert.alert.AlertHandler;
 import me.tecnio.ahm.config.ConfigManager;
+import org.bukkit.Sound;
+import org.bukkit.entity.Player;
+import java.util.Locale;
 import me.tecnio.ahm.check.Check;
 import me.tecnio.ahm.check.api.enums.CheckState;
 import me.tecnio.ahm.data.PlayerData;
@@ -39,8 +42,26 @@ public class ThreadedAlertHandler implements AlertHandler {
                         command.replace("%player%", data.getPlayer().getName())));
             }
 
-            listeners.forEach(player -> player.getPlayer().spigot().sendMessage(alertMessage));
+            final Sound sound = parseSound(config.getAlertSound());
+
+            listeners.forEach(listener -> {
+                final Player player = listener.getPlayer();
+
+                player.spigot().sendMessage(alertMessage);
+
+                if (sound != null) player.playSound(player.getLocation(), sound, 1.0F, 1.0F);
+            });
         });
+    }
+
+    private Sound parseSound(final String name) {
+        if (name == null || name.isEmpty()) return null;
+
+        try {
+            return Sound.valueOf(name.toUpperCase(Locale.ROOT));
+        } catch (final IllegalArgumentException e) {
+            return null;
+        }
     }
 
     private String fill(final String template, final Check check, final String information) {

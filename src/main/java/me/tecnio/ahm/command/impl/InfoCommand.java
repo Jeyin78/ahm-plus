@@ -6,6 +6,7 @@ import me.tecnio.ahm.AntiHaxerman;
 import me.tecnio.ahm.command.AntiHaxermanCommand;
 import me.tecnio.ahm.data.PlayerData;
 import me.tecnio.ahm.data.PlayerDataManager;
+import me.tecnio.ahm.listener.bukkit.BrandListener;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -30,6 +31,7 @@ public class InfoCommand extends AntiHaxermanCommand {
 
         final List<String> message = Arrays.asList(
                 "&cInformation for &f" + player.getName() + "&c:",
+                " &f- &cClient Brand: &7" + AntiHaxerman.get(BrandListener.class).getBrand(player),
                 " &f- &cEnabled Checks: &7" + data.getChecks().stream().filter(check -> check.isEnabled()).count(),
                 " &f- &cTracked Entities: &7" + data.getEntityTracker().getTrackerMap().size(),
                 " &f- &cLast Transaction Received: &7" + lastTransaction,

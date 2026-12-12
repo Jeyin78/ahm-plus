@@ -26,7 +26,7 @@ public final class ConfigManager {
     private final Map<String, List<String>> commandsMap = Maps.newHashMap();
     private final Map<String, Boolean> setbackMap = Maps.newHashMap();
 
-    private String alertFormat, alertClickCommand;
+    private String alertFormat, alertClickCommand, alertSound, banBroadcast;
     private int autoClickerMaxCps;
     private List<String> alertHover;
 
@@ -64,7 +64,8 @@ public final class ConfigManager {
             final String maxVl = header + ".max-vl";
 
             write(enabled, true);
-            write(banning, true);
+            // The newer checks only alert until you have tested them.
+            write(banning, !name.equals("FastBreak") && !name.equals("BedAura"));
             write(maxVl, threshold);
             write(header + ".setback", setbackDefault);
 
@@ -84,6 +85,8 @@ public final class ConfigManager {
                 "&cPing: &7%ping%ms &cMaxVl: &7%maxvl% &cState: &7%state%"
         ));
         write("alerts.click-command", "/tp %player%");
+        write("alerts.sound", "ORB_PICKUP");
+        write("punishment.ban-broadcast", "&8[&4AHM&8] &c%player% &7was banned for cheating.");
 
         plugin.saveConfig();
         plugin.reloadConfig();
@@ -102,6 +105,8 @@ public final class ConfigManager {
         this.alertFormat = config.getString("alerts.format");
         this.alertHover = config.getStringList("alerts.hover");
         this.alertClickCommand = config.getString("alerts.click-command");
+        this.alertSound = config.getString("alerts.sound");
+        this.banBroadcast = config.getString("punishment.ban-broadcast");
 
         for (final Class<?> check : checks) {
             final CheckManifest info = check.getAnnotation(CheckManifest.class);

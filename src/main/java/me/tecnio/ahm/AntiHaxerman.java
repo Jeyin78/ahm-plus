@@ -14,6 +14,8 @@ import me.tecnio.ahm.command.impl.InfoCommand;
 import me.tecnio.ahm.config.ConfigManager;
 import me.tecnio.ahm.data.PlayerDataManager;
 import me.tecnio.ahm.gui.ChecksGui;
+import me.tecnio.ahm.listener.bukkit.BrandListener;
+import me.tecnio.ahm.listener.bukkit.BreakListener;
 import me.tecnio.ahm.listener.bukkit.RegistrationListener;
 import me.tecnio.ahm.listener.network.NetworkListener;
 import me.tecnio.ahm.listener.network.PacketPatch;
@@ -84,6 +86,7 @@ public enum AntiHaxerman {
         install(PlayerDataManager.class, new PlayerDataManager());
         install(AlertManager.class, new AlertManager());
         install(ChecksGui.class, new ChecksGui());
+        install(BrandListener.class, new BrandListener());
         install(PaperCommandManager.class, new PaperCommandManager(this.plugin));
     }
 
@@ -97,6 +100,9 @@ public enum AntiHaxerman {
     private void registerListeners() {
         Bukkit.getPluginManager().registerEvents(new RegistrationListener(), this.plugin);
         Bukkit.getPluginManager().registerEvents(get(ChecksGui.class), this.plugin);
+        Bukkit.getPluginManager().registerEvents(new BreakListener(), this.plugin);
+        Bukkit.getPluginManager().registerEvents(get(BrandListener.class), this.plugin);
+        Bukkit.getMessenger().registerIncomingPluginChannel(this.plugin, BrandListener.CHANNEL, get(BrandListener.class));
     }
 
     private void registerPacketAPI() {
