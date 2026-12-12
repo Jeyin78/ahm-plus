@@ -27,6 +27,7 @@ public final class ConfigManager {
     private final Map<String, Boolean> setbackMap = Maps.newHashMap();
 
     private String alertFormat, alertClickCommand;
+    private int autoClickerMaxCps;
     private List<String> alertHover;
 
     @SneakyThrows
@@ -72,6 +73,8 @@ public final class ConfigManager {
             write(commands, Collections.singletonList("ban %player% Cheating"));
         }
 
+        write("checks.AutoClicker.A.max-cps", 20);
+
         write("alerts.format", "&7[&4AHM&7] &c%player% &7failed &c%check% &7(&cType %type%&7) &cx%vl%%dev%");
         write("alerts.hover", Arrays.asList(
                 "&c%description%",
@@ -95,6 +98,7 @@ public final class ConfigManager {
 
         plugin.saveDefaultConfig();
 
+        this.autoClickerMaxCps = config.getInt("checks.AutoClicker.A.max-cps", 20);
         this.alertFormat = config.getString("alerts.format");
         this.alertHover = config.getStringList("alerts.hover");
         this.alertClickCommand = config.getString("alerts.click-command");
