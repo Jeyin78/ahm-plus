@@ -28,7 +28,7 @@ public final class ConfigManager {
 
     private String alertFormat, alertClickCommand, alertSound, banBroadcast;
     private int autoClickerMaxCps, violationResetMinutes;
-    private double maxHorizontalSpeed, maxVerticalSpeed, yPortMaxHorizontal, yPortMaxVertical;
+    private double maxHorizontalSpeed, maxVerticalSpeed;
     private String violationResetMessage;
     private List<String> alertHover;
 
@@ -92,8 +92,6 @@ public final class ConfigManager {
         write("alerts.sound", "ORB_PICKUP");
         write("violations.reset-minutes", 8);
         write("violations.reset-message", "&7[&4AHM&7] &7All violation levels have been reset.");
-        write("checks.Speed.E.max-horizontal", 0.45D);
-        write("checks.Speed.E.max-vertical", 0.15D);
         write("checks.Speed.C.max-speed", 1.0D);
         write("checks.Speed.D.max-speed", 0.6D);
 
@@ -135,8 +133,6 @@ public final class ConfigManager {
         this.maxVerticalSpeed = config.getDouble("checks.Speed.D.max-speed", 0.6D);
         this.violationResetMinutes = config.getInt("violations.reset-minutes", 8);
         this.violationResetMessage = config.getString("violations.reset-message");
-        this.yPortMaxHorizontal = config.getDouble("checks.Speed.E.max-horizontal", 0.45D);
-        this.yPortMaxVertical = config.getDouble("checks.Speed.E.max-vertical", 0.15D);
 
         for (final Class<?> check : checks) {
             final CheckManifest info = check.getAnnotation(CheckManifest.class);

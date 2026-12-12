@@ -16,6 +16,10 @@ public class TickTimer {
         this.tick = data.getTicks();
     }
 
+    public int getDelta() {
+        return data.getTicks() - this.tick;
+    }
+
     public boolean hasPassed(final int t) {
         return data.getTicks() - this.tick > t;
     }

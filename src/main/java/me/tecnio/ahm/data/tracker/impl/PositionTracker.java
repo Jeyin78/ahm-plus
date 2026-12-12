@@ -70,6 +70,7 @@ public final class PositionTracker extends Tracker {
     private boolean teleported;
 
     private final TickTimer ticksSinceTeleport = new TickTimer(this.data);
+    private final TickTimer ticksSinceServerPosition = new TickTimer(this.data);
 
     public PositionTracker(final PlayerData data) {
         super(data);
@@ -171,6 +172,8 @@ public final class PositionTracker extends Tracker {
 
         else if (packet instanceof PacketPlayServerPosition) {
             final GPacketPlayServerPosition wrapper = ((GPacketPlayServerPosition) packet);
+
+            this.ticksSinceServerPosition.reset();
 
             data.getConnectionTracker().confirm(() -> this.teleportQueue.add(
                     new Teleport(wrapper.getX(), wrapper.getY(), wrapper.getZ(), wrapper.getFlags())));
