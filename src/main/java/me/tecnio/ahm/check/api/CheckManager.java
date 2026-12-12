@@ -8,6 +8,7 @@ import me.tecnio.ahm.check.impl.aim.AimB;
 import me.tecnio.ahm.check.impl.aura.AuraA;
 import me.tecnio.ahm.check.impl.aura.AuraB;
 import me.tecnio.ahm.check.impl.aura.AuraC;
+import me.tecnio.ahm.check.impl.aura.AuraD;
 import me.tecnio.ahm.check.impl.autoclicker.AutoClickerA;
 import me.tecnio.ahm.check.impl.bedaura.BedAuraA;
 import me.tecnio.ahm.check.impl.fastbreak.FastBreakA;
@@ -24,6 +25,8 @@ import me.tecnio.ahm.check.impl.protocol.*;
 import me.tecnio.ahm.check.impl.scaffold.ScaffoldA;
 import me.tecnio.ahm.check.impl.scaffold.ScaffoldB;
 import me.tecnio.ahm.check.impl.scaffold.ScaffoldC;
+import me.tecnio.ahm.check.impl.scaffold.ScaffoldD;
+import me.tecnio.ahm.check.impl.scaffold.ScaffoldE;
 import me.tecnio.ahm.check.impl.speed.SpeedA;
 import me.tecnio.ahm.check.impl.speed.SpeedB;
 import me.tecnio.ahm.check.impl.speed.SpeedC;
@@ -50,6 +53,7 @@ public final class CheckManager {
         this.checks.add(AuraA.class);
         this.checks.add(AuraB.class);
         this.checks.add(AuraC.class);
+        this.checks.add(AuraD.class);
 
         this.checks.add(AutoClickerA.class);
 
@@ -82,6 +86,8 @@ public final class CheckManager {
         this.checks.add(ScaffoldA.class);
         this.checks.add(ScaffoldB.class);
         this.checks.add(ScaffoldC.class);
+        this.checks.add(ScaffoldD.class);
+        this.checks.add(ScaffoldE.class);
 
         this.checks.add(SpeedA.class);
         this.checks.add(SpeedB.class);

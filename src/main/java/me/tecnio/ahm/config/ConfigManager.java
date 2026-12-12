@@ -27,7 +27,7 @@ public final class ConfigManager {
     private final Map<String, Boolean> setbackMap = Maps.newHashMap();
 
     private String alertFormat, alertClickCommand, alertSound, banBroadcast;
-    private int autoClickerMaxCps, violationResetMinutes;
+    private int autoClickerMaxCps, violationResetMinutes, maxBridgeBlocksPerSecond;
     private double maxHorizontalSpeed, maxVerticalSpeed;
     private String violationResetMessage;
     private List<String> alertHover;
@@ -69,7 +69,8 @@ public final class ConfigManager {
             // The newer checks only alert until you have tested them.
             write(banning, !name.equals("FastBreak") && !name.equals("BedAura")
                     && !(name.equals("Speed") && (type.equals("C") || type.equals("D") || type.equals("E")))
-                    && !(name.equals("Scaffold") && !type.equals("A")));
+                    && !(name.equals("Scaffold") && !type.equals("A"))
+                    && !(name.equals("Aura") && type.equals("D")));
             write(maxVl, threshold);
             write(header + ".setback", setbackDefault);
 
@@ -92,6 +93,7 @@ public final class ConfigManager {
         write("alerts.sound", "ORB_PICKUP");
         write("violations.reset-minutes", 8);
         write("violations.reset-message", "&7[&4AHM&7] &7All violation levels have been reset.");
+        write("checks.Scaffold.E.max-blocks-per-second", 10);
         write("checks.Speed.C.max-speed", 1.0D);
         write("checks.Speed.D.max-speed", 0.6D);
 
@@ -131,6 +133,7 @@ public final class ConfigManager {
                 : config.getString("punishment.ban-broadcast");
         this.maxHorizontalSpeed = config.getDouble("checks.Speed.C.max-speed", 1.0D);
         this.maxVerticalSpeed = config.getDouble("checks.Speed.D.max-speed", 0.6D);
+        this.maxBridgeBlocksPerSecond = config.getInt("checks.Scaffold.E.max-blocks-per-second", 10);
         this.violationResetMinutes = config.getInt("violations.reset-minutes", 8);
         this.violationResetMessage = config.getString("violations.reset-message");
 
