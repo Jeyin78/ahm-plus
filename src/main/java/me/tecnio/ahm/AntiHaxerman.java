@@ -12,6 +12,7 @@ import me.tecnio.ahm.command.impl.DefaultCommand;
 import me.tecnio.ahm.command.impl.GuiCommand;
 import me.tecnio.ahm.command.impl.InfoCommand;
 import me.tecnio.ahm.config.ConfigManager;
+import me.tecnio.ahm.data.PlayerData;
 import me.tecnio.ahm.data.PlayerDataManager;
 import me.tecnio.ahm.gui.ChecksGui;
 import me.tecnio.ahm.listener.bukkit.BrandListener;
@@ -66,6 +67,7 @@ public enum AntiHaxerman {
         registerListeners();
         registerPacketAPI();
         registerCommands();
+        scheduleViolationReset();
     }
 
     public void end() {
@@ -73,6 +75,20 @@ public enum AntiHaxerman {
         if (gui != null) gui.closeAll();
 
         terminateManagers();
+    }
+
+    // Bukkit cancels the task when the plugin is disabled.
+    private void scheduleViolationReset() {
+        final int minutes = get(ConfigManager.class).getViolationResetMinutes();
+        if (minutes <= 0) return;
+
+        final long period = minutes * 60L * 20L;
+
+        Bukkit.getScheduler().runTaskTimer(this.plugin, () -> Bukkit.getOnlinePlayers().forEach(player -> {
+            final PlayerData data = get(PlayerDataManager.class).get(player.getUniqueId());
+
+            if (data != null) data.getChecks().forEach(check -> check.setViolations(0));
+        }), period, period);
     }
 
     private void registerMetrics() {

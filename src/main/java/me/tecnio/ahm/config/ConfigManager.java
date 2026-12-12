@@ -27,7 +27,7 @@ public final class ConfigManager {
     private final Map<String, Boolean> setbackMap = Maps.newHashMap();
 
     private String alertFormat, alertClickCommand, alertSound, banBroadcast;
-    private int autoClickerMaxCps;
+    private int autoClickerMaxCps, violationResetMinutes;
     private double maxHorizontalSpeed, maxVerticalSpeed;
     private List<String> alertHover;
 
@@ -67,7 +67,8 @@ public final class ConfigManager {
             write(enabled, true);
             // The newer checks only alert until you have tested them.
             write(banning, !name.equals("FastBreak") && !name.equals("BedAura")
-                    && !(name.equals("Speed") && (type.equals("C") || type.equals("D"))));
+                    && !(name.equals("Speed") && (type.equals("C") || type.equals("D")))
+                    && !(name.equals("Scaffold") && !type.equals("A")));
             write(maxVl, threshold);
             write(header + ".setback", setbackDefault);
 
@@ -88,6 +89,7 @@ public final class ConfigManager {
         ));
         write("alerts.click-command", "/tp %player%");
         write("alerts.sound", "ORB_PICKUP");
+        write("violations.reset-minutes", 8);
         write("checks.Speed.C.max-speed", 1.0D);
         write("checks.Speed.D.max-speed", 0.6D);
 
@@ -127,6 +129,7 @@ public final class ConfigManager {
                 : config.getString("punishment.ban-broadcast");
         this.maxHorizontalSpeed = config.getDouble("checks.Speed.C.max-speed", 1.0D);
         this.maxVerticalSpeed = config.getDouble("checks.Speed.D.max-speed", 0.6D);
+        this.violationResetMinutes = config.getInt("violations.reset-minutes", 8);
 
         for (final Class<?> check : checks) {
             final CheckManifest info = check.getAnnotation(CheckManifest.class);
