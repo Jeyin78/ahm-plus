@@ -18,8 +18,8 @@ public final class ScaffoldC extends Check implements PacketCheck {
 
     private static final int SAMPLES = 10;
     // Flag only if the sneaks are both very short and very regular.
-    private static final double MAX_AVERAGE_TICKS = 3.0D;
-    private static final double MAX_DEVIATION = 0.6D;
+    private static final double MAX_AVERAGE_TICKS = 3.5D;
+    private static final double MAX_DEVIATION = 0.75D;
 
     private final Deque<Integer> durations = new ArrayDeque<>();
 

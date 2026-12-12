@@ -15,99 +15,197 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
-public final class ChecksGui implements InventoryHolder, Listener {
+/**
+ * A main menu with one item per check category, each opening a page with its checks.
+ */
+public final class ChecksGui implements Listener {
 
     public static final String PERMISSION = "ahm.gui";
 
-    private Inventory inventory;
+    // Menus are shared, so every viewer sees changes immediately.
+    private Menu mainMenu;
+    private final Map<String, Menu> categoryMenus = new LinkedHashMap<>();
 
     public void open(final Player player) {
-        if (this.inventory == null) {
-            final int size = (checks().size() + 8) / 9 * 9;
-            this.inventory = Bukkit.createInventory(this, size, ChatUtil.translate("&4AntiHaxerman Checks"));
-        }
+        if (this.mainMenu == null) build();
 
-        for (int slot = 0; slot < checks().size(); slot++) {
-            render(slot);
-        }
+        renderMain();
+        this.categoryMenus.values().forEach(this::renderCategory);
 
-        player.openInventory(this.inventory);
+        player.openInventory(this.mainMenu.inventory);
     }
 
     public void closeAll() {
-        if (this.inventory == null) return;
+        if (this.mainMenu == null) return;
 
-        for (final HumanEntity viewer : new ArrayList<>(this.inventory.getViewers())) {
+        close(this.mainMenu);
+        this.categoryMenus.values().forEach(this::close);
+    }
+
+    private void close(final Menu menu) {
+        for (final HumanEntity viewer : new ArrayList<>(menu.inventory.getViewers())) {
             viewer.closeInventory();
         }
     }
 
-    @Override
-    public Inventory getInventory() {
-        return this.inventory;
+    private void build() {
+        final Map<String, List<CheckManifest>> categories = new LinkedHashMap<>();
+
+        for (final Class<?> check : AntiHaxerman.get(CheckManager.class).getChecks()) {
+            final CheckManifest info = check.getAnnotation(CheckManifest.class);
+
+            categories.computeIfAbsent(info.name(), name -> new ArrayList<>()).add(info);
+        }
+
+        this.mainMenu = new Menu(null, new ArrayList<>(), size(categories.size()), "&4AntiHaxerman Checks");
+
+        categories.forEach((name, checks) ->
+                // One spare row for the back button.
+                this.categoryMenus.put(name, new Menu(name, checks, size(checks.size()) + 9, "&4" + name + " Checks")));
+    }
+
+    private int size(final int items) {
+        return (items + 8) / 9 * 9;
     }
 
     @EventHandler
     public void onClick(final InventoryClickEvent event) {
-        if (event.getView().getTopInventory().getHolder() != this) return;
+        final InventoryHolder holder = event.getView().getTopInventory().getHolder();
+        if (!(holder instanceof Menu)) return;
 
         // Cancel everything so items cannot be moved in or out.
         event.setCancelled(true);
 
+        final Menu menu = (Menu) holder;
         final int slot = event.getRawSlot();
 
-        if (slot < 0 || slot >= checks().size()) return;
+        if (slot < 0 || slot >= menu.inventory.getSize()) return;
         if (!event.getWhoClicked().hasPermission(PERMISSION)) return;
         if (!event.isLeftClick() && !event.isRightClick()) return;
 
-        final ConfigManager config = AntiHaxerman.get(ConfigManager.class);
-        final String id = id(slot);
+        if (menu == this.mainMenu) {
+            final List<Menu> pages = new ArrayList<>(this.categoryMenus.values());
 
-        config.setEnabled(id, !config.isEnabled(id));
-        render(slot);
+            if (slot < pages.size()) switchTo(event.getWhoClicked(), pages.get(slot));
+        } else if (slot == menu.inventory.getSize() - 5) {
+            renderMain();
+            switchTo(event.getWhoClicked(), this.mainMenu);
+        } else if (slot < menu.checks.size()) {
+            final ConfigManager config = AntiHaxerman.get(ConfigManager.class);
+            final String id = id(menu.checks.get(slot));
+
+            config.setEnabled(id, !config.isEnabled(id));
+            renderCategory(menu);
+        }
     }
 
     @EventHandler
     public void onDrag(final InventoryDragEvent event) {
-        if (event.getView().getTopInventory().getHolder() == this) event.setCancelled(true);
+        if (event.getView().getTopInventory().getHolder() instanceof Menu) event.setCancelled(true);
     }
 
-    private void render(final int slot) {
-        final CheckManifest info = checks().get(slot).getAnnotation(CheckManifest.class);
-        final boolean enabled = AntiHaxerman.get(ConfigManager.class).isEnabled(id(slot));
+    // Inventories must not be swapped while the click event is still being handled.
+    private void switchTo(final HumanEntity viewer, final Menu menu) {
+        Bukkit.getScheduler().runTask(AntiHaxerman.get().getPlugin(), () -> {
+            viewer.openInventory(menu.inventory);
+        });
+    }
 
-        // 1.8 wool data: 5 = lime, 14 = red
-        final ItemStack item = new ItemStack(Material.WOOL, 1, (short) (enabled ? 5 : 14));
+    private void renderMain() {
+        int slot = 0;
+
+        for (final Menu page : this.categoryMenus.values()) {
+            final long enabled = page.checks.stream()
+                    .filter(info -> AntiHaxerman.get(ConfigManager.class).isEnabled(id(info)))
+                    .count();
+
+            this.mainMenu.inventory.setItem(slot++, item(icon(page.category), 0, "&c" + page.category,
+                    "&7" + enabled + "/" + page.checks.size() + " enabled",
+                    "&8Click to view"));
+        }
+    }
+
+    private void renderCategory(final Menu menu) {
+        for (int slot = 0; slot < menu.checks.size(); slot++) {
+            final CheckManifest info = menu.checks.get(slot);
+            final boolean enabled = AntiHaxerman.get(ConfigManager.class).isEnabled(id(info));
+
+            // 1.8 wool data: 5 = lime, 14 = red
+            menu.inventory.setItem(slot, item(Material.WOOL, enabled ? 5 : 14,
+                    (enabled ? "&a" : "&c") + info.name() + " (" + info.type() + ")",
+                    "&7" + info.description(),
+                    enabled ? "&aEnabled" : "&cDisabled",
+                    "&8Click to toggle"));
+        }
+
+        menu.inventory.setItem(menu.inventory.getSize() - 5, item(Material.ARROW, 0, "&eBack"));
+    }
+
+    private Material icon(final String category) {
+        switch (category) {
+            case "Aim": return Material.BOW;
+            case "Aura": return Material.DIAMOND_SWORD;
+            case "AutoClicker": return Material.STONE_BUTTON;
+            case "BedAura": return Material.BED;
+            case "FastBreak": return Material.DIAMOND_PICKAXE;
+            case "Flight": return Material.FEATHER;
+            case "GroundSpoof": return Material.DIAMOND_BOOTS;
+            case "Hitbox": return Material.ARMOR_STAND;
+            case "Interact": return Material.CHEST;
+            case "Protocol": return Material.PAPER;
+            case "Scaffold": return Material.BRICK;
+            case "Speed": return Material.SUGAR;
+            case "Timer": return Material.WATCH;
+            case "Velocity": return Material.SLIME_BALL;
+            default: return Material.BOOK;
+        }
+    }
+
+    private ItemStack item(final Material material, final int data, final String name, final String... lore) {
+        final ItemStack item = new ItemStack(material, 1, (short) data);
         final ItemMeta meta = item.getItemMeta();
 
-        meta.setDisplayName(ChatUtil.translate((enabled ? "&a" : "&c") + info.name() + " (" + info.type() + ")"));
+        final List<String> lines = new ArrayList<>(Arrays.asList(lore));
+        lines.replaceAll(ChatUtil::translate);
 
-        final List<String> lore = Arrays.asList(
-                ChatUtil.translate("&7" + info.description()),
-                ChatUtil.translate(enabled ? "&aEnabled" : "&cDisabled"),
-                ChatUtil.translate("&8Click to toggle")
-        );
-
-        meta.setLore(lore);
+        meta.setDisplayName(ChatUtil.translate(name));
+        meta.setLore(lines);
+        // Hides damage values on weapons and armor.
+        meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
         item.setItemMeta(meta);
 
-        this.inventory.setItem(slot, item);
+        return item;
     }
 
-    private String id(final int slot) {
-        final CheckManifest info = checks().get(slot).getAnnotation(CheckManifest.class);
-
+    private String id(final CheckManifest info) {
         return info.name() + "." + info.type();
     }
 
-    private List<Class<?>> checks() {
-        return AntiHaxerman.get(CheckManager.class).getChecks();
+    private static final class Menu implements InventoryHolder {
+
+        private final String category;
+        private final List<CheckManifest> checks;
+        private final Inventory inventory;
+
+        private Menu(final String category, final List<CheckManifest> checks, final int size, final String title) {
+            this.category = category;
+            this.checks = checks;
+            this.inventory = Bukkit.createInventory(this, size, ChatUtil.translate(title));
+        }
+
+        @Override
+        public Inventory getInventory() {
+            return this.inventory;
+        }
     }
 }
