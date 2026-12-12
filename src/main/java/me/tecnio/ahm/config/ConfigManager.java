@@ -28,6 +28,7 @@ public final class ConfigManager {
 
     private String alertFormat, alertClickCommand, alertSound, banBroadcast;
     private int autoClickerMaxCps;
+    private double maxHorizontalSpeed, maxVerticalSpeed;
     private List<String> alertHover;
 
     @SneakyThrows
@@ -65,7 +66,8 @@ public final class ConfigManager {
 
             write(enabled, true);
             // The newer checks only alert until you have tested them.
-            write(banning, !name.equals("FastBreak") && !name.equals("BedAura"));
+            write(banning, !name.equals("FastBreak") && !name.equals("BedAura")
+                    && !(name.equals("Speed") && (type.equals("C") || type.equals("D"))));
             write(maxVl, threshold);
             write(header + ".setback", setbackDefault);
 
@@ -86,7 +88,21 @@ public final class ConfigManager {
         ));
         write("alerts.click-command", "/tp %player%");
         write("alerts.sound", "ORB_PICKUP");
-        write("punishment.ban-broadcast", "&8[&4AHM&8] &c%player% &7was banned for cheating.");
+        write("checks.Speed.C.max-speed", 1.0D);
+        write("checks.Speed.D.max-speed", 0.6D);
+
+        final List<String> broadcast = Arrays.asList(
+                "&7&m----------------------------------------",
+                "&7[&4AHM&7] &c%player% &7was banned for cheating.",
+                "&7&m----------------------------------------"
+        );
+
+        // Replace the old one-line default, but keep a message you have changed yourself.
+        if ("&8[&4AHM&8] &c%player% &7was banned for cheating.".equals(config.get("punishment.ban-broadcast"))) {
+            config.set("punishment.ban-broadcast", broadcast);
+        }
+
+        write("punishment.ban-broadcast", broadcast);
 
         plugin.saveConfig();
         plugin.reloadConfig();
@@ -106,7 +122,11 @@ public final class ConfigManager {
         this.alertHover = config.getStringList("alerts.hover");
         this.alertClickCommand = config.getString("alerts.click-command");
         this.alertSound = config.getString("alerts.sound");
-        this.banBroadcast = config.getString("punishment.ban-broadcast");
+        this.banBroadcast = config.isList("punishment.ban-broadcast")
+                ? String.join("\n", config.getStringList("punishment.ban-broadcast"))
+                : config.getString("punishment.ban-broadcast");
+        this.maxHorizontalSpeed = config.getDouble("checks.Speed.C.max-speed", 1.0D);
+        this.maxVerticalSpeed = config.getDouble("checks.Speed.D.max-speed", 0.6D);
 
         for (final Class<?> check : checks) {
             final CheckManifest info = check.getAnnotation(CheckManifest.class);
