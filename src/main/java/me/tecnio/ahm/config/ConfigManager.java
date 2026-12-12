@@ -1,0 +1,118 @@
+package me.tecnio.ahm.config;
+
+import com.google.common.collect.Maps;
+import lombok.Getter;
+import lombok.SneakyThrows;
+import me.tecnio.ahm.AntiHaxerman;
+import me.tecnio.ahm.check.api.CheckManager;
+import me.tecnio.ahm.check.api.annotations.CheckManifest;
+import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+@Getter
+public final class ConfigManager {
+
+    // Read from packet threads, written from the main thread.
+    private final Map<String, Boolean> enabledMap = new ConcurrentHashMap<>();
+    private final Map<String, Boolean> punishMap = Maps.newHashMap();
+    private final Map<String, Integer> maxViolationsMap = Maps.newHashMap();
+
+    private final Map<String, List<String>> commandsMap = Maps.newHashMap();
+
+    @SneakyThrows
+    public void generate() {
+        final JavaPlugin plugin = AntiHaxerman.get().getPlugin();
+        final FileConfiguration config = plugin.getConfig();
+        final List<Class<?>> checks = AntiHaxerman.get(CheckManager.class).getChecks();
+
+        plugin.saveDefaultConfig();
+
+        for (final Class<?> check : checks) {
+            final CheckManifest info = check.getAnnotation(CheckManifest.class);
+
+            if (info == null) break;
+
+            final String name = info.name();
+            final String type = info.type();
+            final int threshold = info.threshold();
+
+            final String header = "checks." + name + "." + type;
+            if (config.contains(header)) continue;
+
+            write(header, "");
+
+            final String enabled = header + ".enabled";
+            final String banning = header + ".punish";
+            final String maxVl = header + ".max-vl";
+
+            write(enabled, true);
+            write(banning, true);
+            write(maxVl, threshold);
+
+            final String commands = header + ".commands";
+
+            write(commands, Collections.singletonList("ban %player% Cheating"));
+        }
+
+        plugin.saveConfig();
+        plugin.reloadConfig();
+    }
+
+    @SneakyThrows
+    public void load() {
+        final JavaPlugin plugin = AntiHaxerman.get().getPlugin();
+        final FileConfiguration config = plugin.getConfig();
+
+        final List<Class<?>> checks = AntiHaxerman.get(CheckManager.class).getChecks();
+
+        plugin.saveDefaultConfig();
+
+        for (final Class<?> check : checks) {
+            final CheckManifest info = check.getAnnotation(CheckManifest.class);
+
+            final String name = info.name();
+            final String type = info.type();
+
+            final String header = "checks." + name + "." + type;
+            final String checkId = name + "." + type;
+
+            final String enabled = header + ".enabled";
+            final String banning = header + ".punish";
+            final String maxVl = header + ".max-vl";
+
+            this.enabledMap.put(checkId, config.getBoolean(enabled));
+            this.punishMap.put(checkId, config.getBoolean(banning));
+            this.maxViolationsMap.put(checkId, config.getInt(maxVl));
+
+            final String commands = header + ".commands";
+
+            this.commandsMap.put(checkId, config.getStringList(commands));
+        }
+    }
+
+    public boolean isEnabled(final String checkId) {
+        return this.enabledMap.getOrDefault(checkId, true);
+    }
+
+    public void setEnabled(final String checkId, final boolean enabled) {
+        final JavaPlugin plugin = AntiHaxerman.get().getPlugin();
+
+        this.enabledMap.put(checkId, enabled);
+
+        plugin.getConfig().set("checks." + checkId + ".enabled", enabled);
+        plugin.saveConfig();
+    }
+
+    private void write(final String header, final Object value) {
+        final JavaPlugin plugin = AntiHaxerman.get().getPlugin();
+
+        if (plugin.getConfig().contains(header)) return;
+
+        plugin.getConfig().set(header, value);
+    }
+}
