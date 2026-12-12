@@ -16,6 +16,7 @@ import me.tecnio.ahm.data.PlayerDataManager;
 import me.tecnio.ahm.gui.ChecksGui;
 import me.tecnio.ahm.listener.bukkit.RegistrationListener;
 import me.tecnio.ahm.listener.network.NetworkListener;
+import me.tecnio.ahm.listener.network.PacketPatch;
 import me.tecnio.ahm.util.registry.ServiceRegistry;
 import me.tecnio.ahm.util.registry.ServiceRegistryImpl;
 import org.bstats.bukkit.Metrics;
@@ -100,6 +101,7 @@ public enum AntiHaxerman {
 
     private void registerPacketAPI() {
         PacketManager.INSTANCE.init(this.plugin);
+        PacketPatch.skipChunkPackets(this.logger);
         PacketAPI.addListener(new NetworkListener());
     }
 
