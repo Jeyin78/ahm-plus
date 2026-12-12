@@ -45,6 +45,8 @@ public final class PlayerData {
     private final AttributeTracker attributeTracker;
     private final VelocityTracker velocityTracker;
 
+    private final SetbackTracker setbackTracker;
+
     private final ExemptTracker exemptTracker;
 
     private final List<Check> checks;
@@ -75,6 +77,7 @@ public final class PlayerData {
 
                 this.entityTracker = new EntityTracker(this),
                 this.emulationTracker = new EmulationTracker(this),
+                this.setbackTracker = new SetbackTracker(this),
         };
         this.exemptTracker = new ExemptTracker(this);
 

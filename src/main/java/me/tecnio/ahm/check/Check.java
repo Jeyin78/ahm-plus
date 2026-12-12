@@ -30,7 +30,7 @@ public abstract class Check {
 
     protected final Buffer buffer;
 
-    private final boolean punishing;
+    private final boolean punishing, setback;
     private final List<String> punishments;
     private final int maxVl;
 
@@ -62,6 +62,7 @@ public abstract class Check {
         final ConfigManager config = AntiHaxerman.get(ConfigManager.class);
 
         this.punishing = config.getPunishMap().get(name);
+        this.setback = config.getSetbackMap().get(name);
         this.punishments = config.getCommandsMap().get(name);
         this.maxVl = config.getMaxViolationsMap().get(name);
     }
@@ -78,6 +79,8 @@ public abstract class Check {
         final AlertManager alertManager = AntiHaxerman.get(AlertManager.class);
 
         alertManager.handleAlert(this, debug);
+
+        if (this.setback) data.getSetbackTracker().setback();
 
         if (++this.violations >= this.maxVl) {
            alertManager.handlePunishment(this);

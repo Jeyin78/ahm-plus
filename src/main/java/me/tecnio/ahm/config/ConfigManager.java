@@ -9,6 +9,7 @@ import me.tecnio.ahm.check.api.annotations.CheckManifest;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -23,6 +24,10 @@ public final class ConfigManager {
     private final Map<String, Integer> maxViolationsMap = Maps.newHashMap();
 
     private final Map<String, List<String>> commandsMap = Maps.newHashMap();
+    private final Map<String, Boolean> setbackMap = Maps.newHashMap();
+
+    private String alertFormat, alertClickCommand;
+    private List<String> alertHover;
 
     @SneakyThrows
     public void generate() {
@@ -42,7 +47,14 @@ public final class ConfigManager {
             final int threshold = info.threshold();
 
             final String header = "checks." + name + "." + type;
-            if (config.contains(header)) continue;
+
+            // Added separately so that existing config files get the new option too.
+            final boolean setbackDefault = name.equalsIgnoreCase("Flight") || name.equalsIgnoreCase("Speed");
+
+            if (config.contains(header)) {
+                write(header + ".setback", setbackDefault);
+                continue;
+            }
 
             write(header, "");
 
@@ -53,11 +65,22 @@ public final class ConfigManager {
             write(enabled, true);
             write(banning, true);
             write(maxVl, threshold);
+            write(header + ".setback", setbackDefault);
 
             final String commands = header + ".commands";
 
             write(commands, Collections.singletonList("ban %player% Cheating"));
         }
+
+        write("alerts.format", "&7[&4AHM&7] &c%player% &7failed &c%check% &7(&cType %type%&7) &cx%vl%%dev%");
+        write("alerts.hover", Arrays.asList(
+                "&c%description%",
+                " ",
+                "&7%debug%",
+                " ",
+                "&cPing: &7%ping%ms &cMaxVl: &7%maxvl% &cState: &7%state%"
+        ));
+        write("alerts.click-command", "/tp %player%");
 
         plugin.saveConfig();
         plugin.reloadConfig();
@@ -71,6 +94,10 @@ public final class ConfigManager {
         final List<Class<?>> checks = AntiHaxerman.get(CheckManager.class).getChecks();
 
         plugin.saveDefaultConfig();
+
+        this.alertFormat = config.getString("alerts.format");
+        this.alertHover = config.getStringList("alerts.hover");
+        this.alertClickCommand = config.getString("alerts.click-command");
 
         for (final Class<?> check : checks) {
             final CheckManifest info = check.getAnnotation(CheckManifest.class);
@@ -92,6 +119,7 @@ public final class ConfigManager {
             final String commands = header + ".commands";
 
             this.commandsMap.put(checkId, config.getStringList(commands));
+            this.setbackMap.put(checkId, config.getBoolean(header + ".setback"));
         }
     }
 
