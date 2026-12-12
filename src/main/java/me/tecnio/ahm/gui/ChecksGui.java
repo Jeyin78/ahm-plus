@@ -32,6 +32,9 @@ public final class ChecksGui implements Listener {
 
     public static final String PERMISSION = "ahm.gui";
 
+    // Six rows: a glass border around a 7 by 4 area for items.
+    private static final int SIZE = 54, ITEMS_PER_ROW = 7, BACK_SLOT = 49;
+
     // Menus are shared, so every viewer sees changes immediately.
     private Menu mainMenu;
     private final Map<String, Menu> categoryMenus = new LinkedHashMap<>();
@@ -67,15 +70,38 @@ public final class ChecksGui implements Listener {
             categories.computeIfAbsent(info.name(), name -> new ArrayList<>()).add(info);
         }
 
-        this.mainMenu = new Menu(null, new ArrayList<>(), size(categories.size()), "&4AntiHaxerman Checks");
+        this.mainMenu = new Menu(null, new ArrayList<>(), SIZE, "&4AntiHaxerman Checks");
 
         categories.forEach((name, checks) ->
-                // One spare row for the back button.
-                this.categoryMenus.put(name, new Menu(name, checks, size(checks.size()) + 9, "&4" + name + " Checks")));
+                this.categoryMenus.put(name, new Menu(name, checks, SIZE, "&4" + name + " Checks")));
+
+        border(this.mainMenu);
+        this.categoryMenus.values().forEach(this::border);
     }
 
-    private int size(final int items) {
-        return (items + 8) / 9 * 9;
+    private void border(final Menu menu) {
+        // 1.8 glass pane data 7 = gray
+        final ItemStack pane = item(Material.STAINED_GLASS_PANE, 7, " ");
+
+        for (int slot = 0; slot < SIZE; slot++) {
+            final int row = slot / 9, column = slot % 9;
+
+            if (row == 0 || row == 5 || column == 0 || column == 8) menu.inventory.setItem(slot, pane);
+        }
+    }
+
+    // Position of the nth item inside the border.
+    private int slotOf(final int index) {
+        return 9 * (1 + index / ITEMS_PER_ROW) + 1 + index % ITEMS_PER_ROW;
+    }
+
+    // The reverse of slotOf, or -1 for border slots.
+    private int indexOf(final int slot) {
+        final int row = slot / 9, column = slot % 9;
+
+        if (row < 1 || row > 4 || column < 1 || column > ITEMS_PER_ROW) return -1;
+
+        return (row - 1) * ITEMS_PER_ROW + column - 1;
     }
 
     @EventHandler
@@ -93,16 +119,18 @@ public final class ChecksGui implements Listener {
         if (!event.getWhoClicked().hasPermission(PERMISSION)) return;
         if (!event.isLeftClick() && !event.isRightClick()) return;
 
+        final int index = indexOf(slot);
+
         if (menu == this.mainMenu) {
             final List<Menu> pages = new ArrayList<>(this.categoryMenus.values());
 
-            if (slot < pages.size()) switchTo(event.getWhoClicked(), pages.get(slot));
-        } else if (slot == menu.inventory.getSize() - 5) {
+            if (index >= 0 && index < pages.size()) switchTo(event.getWhoClicked(), pages.get(index));
+        } else if (slot == BACK_SLOT) {
             renderMain();
             switchTo(event.getWhoClicked(), this.mainMenu);
-        } else if (slot < menu.checks.size()) {
+        } else if (index >= 0 && index < menu.checks.size()) {
             final ConfigManager config = AntiHaxerman.get(ConfigManager.class);
-            final String id = id(menu.checks.get(slot));
+            final String id = id(menu.checks.get(index));
 
             config.setEnabled(id, !config.isEnabled(id));
             renderCategory(menu);
@@ -122,33 +150,33 @@ public final class ChecksGui implements Listener {
     }
 
     private void renderMain() {
-        int slot = 0;
+        int index = 0;
 
         for (final Menu page : this.categoryMenus.values()) {
             final long enabled = page.checks.stream()
                     .filter(info -> AntiHaxerman.get(ConfigManager.class).isEnabled(id(info)))
                     .count();
 
-            this.mainMenu.inventory.setItem(slot++, item(icon(page.category), 0, "&c" + page.category,
+            this.mainMenu.inventory.setItem(slotOf(index++), item(icon(page.category), 0, "&c" + page.category,
                     "&7" + enabled + "/" + page.checks.size() + " enabled",
                     "&8Click to view"));
         }
     }
 
     private void renderCategory(final Menu menu) {
-        for (int slot = 0; slot < menu.checks.size(); slot++) {
-            final CheckManifest info = menu.checks.get(slot);
+        for (int index = 0; index < menu.checks.size(); index++) {
+            final CheckManifest info = menu.checks.get(index);
             final boolean enabled = AntiHaxerman.get(ConfigManager.class).isEnabled(id(info));
 
             // 1.8 wool data: 5 = lime, 14 = red
-            menu.inventory.setItem(slot, item(Material.WOOL, enabled ? 5 : 14,
+            menu.inventory.setItem(slotOf(index), item(Material.WOOL, enabled ? 5 : 14,
                     (enabled ? "&a" : "&c") + info.name() + " (" + info.type() + ")",
                     "&7" + info.description(),
                     enabled ? "&aEnabled" : "&cDisabled",
                     "&8Click to toggle"));
         }
 
-        menu.inventory.setItem(menu.inventory.getSize() - 5, item(Material.ARROW, 0, "&eBack"));
+        menu.inventory.setItem(BACK_SLOT, item(Material.ARROW, 0, "&eBack"));
     }
 
     private Material icon(final String category) {

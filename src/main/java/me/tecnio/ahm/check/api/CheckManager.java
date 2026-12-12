@@ -28,6 +28,7 @@ import me.tecnio.ahm.check.impl.speed.SpeedA;
 import me.tecnio.ahm.check.impl.speed.SpeedB;
 import me.tecnio.ahm.check.impl.speed.SpeedC;
 import me.tecnio.ahm.check.impl.speed.SpeedD;
+import me.tecnio.ahm.check.impl.speed.SpeedE;
 import me.tecnio.ahm.check.impl.timer.TimerA;
 import me.tecnio.ahm.check.impl.velocity.VelocityA;
 import me.tecnio.ahm.check.impl.velocity.VelocityB;
@@ -86,6 +87,7 @@ public final class CheckManager {
         this.checks.add(SpeedB.class);
         this.checks.add(SpeedC.class);
         this.checks.add(SpeedD.class);
+        this.checks.add(SpeedE.class);
 
         this.checks.add(TimerA.class);
 
