@@ -23,7 +23,8 @@ public final class InteractD extends Check implements PacketCheck {
     private static final int GRACE = 10;
     private static final double MAX = 0.1D;
 
-    private boolean open;
+    private boolean open, clicked;
+    private double clickBuffer;
     private int ticks;
 
     public InteractD(final PlayerData data) {
@@ -32,6 +33,14 @@ public final class InteractD extends Check implements PacketCheck {
 
     @Override
     public void handle(final GPacket packet) {
+        // Some clients hide that the inventory is open, but they still have to send clicks.
+        if (packet instanceof GPacketPlayClientWindowClick) {
+            this.clicked = true;
+        } else if (packet instanceof PacketPlayClientFlying && this.clicked) {
+            this.clicked = false;
+            checkClick();
+        }
+
         if (packet instanceof GPacketPlayClientClientCommand) {
             if (((GPacketPlayClientClientCommand) packet).getCommand()
                     == PlayerEnums.ClientCommand.OPEN_INVENTORY_ACHIEVEMENT) {
@@ -51,6 +60,33 @@ public final class InteractD extends Check implements PacketCheck {
         }
     }
 
+    private void checkClick() {
+        final PositionTracker position = data.getPositionTracker();
+        final double speed = position.getDeltaXZ(), last = position.getLastDeltaXZ();
+
+        // A player who has just opened a window slows sharply. Holding speed means keys are pressed.
+        final boolean walking = speed > 0.15D && last > 0.15D && speed > last * 0.9D;
+
+        if (walking && !isExemptFromMovement()) {
+            if (++this.clickBuffer > 2.0D) {
+                this.fail("Clicked while walking, xz=%.3f", speed);
+                this.clickBuffer = 0.0D;
+            }
+        } else {
+            this.clickBuffer = Math.max(0.0D, this.clickBuffer - 0.5D);
+        }
+    }
+
+    private boolean isExemptFromMovement() {
+        final PositionTracker position = data.getPositionTracker();
+
+        return !position.isOnGround() || !position.isLastOnGround()
+                || data.getVelocityTracker().getTicksSinceVelocity() < 20
+                || data.getVelocityTracker().getTicksSinceExplosion() < 20
+                || this.isExempt(ExemptType.JOIN, ExemptType.TELEPORTED_RECENTLY, ExemptType.FLIGHT,
+                        ExemptType.VEHICLE, ExemptType.PISTON, ExemptType.ICE, ExemptType.SLIME, ExemptType.CHUNK);
+    }
+
     private void opened() {
         if (!this.open) {
             this.open = true;
@@ -61,15 +97,9 @@ public final class InteractD extends Check implements PacketCheck {
     private void check() {
         final PositionTracker position = data.getPositionTracker();
 
-        final boolean exempt = !position.isOnGround() || !position.isLastOnGround()
-                || data.getVelocityTracker().getTicksSinceVelocity() < 20
-                || data.getVelocityTracker().getTicksSinceExplosion() < 20
-                || this.isExempt(ExemptType.JOIN, ExemptType.TELEPORTED_RECENTLY, ExemptType.FLIGHT,
-                        ExemptType.VEHICLE, ExemptType.PISTON, ExemptType.ICE, ExemptType.SLIME, ExemptType.CHUNK);
-
         // A player with a window open cannot press movement keys, so after the grace
         // period they should be at a standstill, whatever their speed effects are.
-        if (!exempt && position.getDeltaXZ() > MAX) {
+        if (!isExemptFromMovement() && position.getDeltaXZ() > MAX) {
             if (buffer.increase() > 5) {
                 this.fail("xz=%.3f ticks=%s", position.getDeltaXZ(), this.ticks);
                 buffer.reset();
