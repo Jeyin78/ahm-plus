@@ -22,6 +22,7 @@ import me.tecnio.ahm.data.PlayerData;
 import me.tecnio.ahm.data.PlayerDataManager;
 import me.tecnio.ahm.util.string.ChatUtil;
 import me.tecnio.ahm.gui.ChecksGui;
+import me.tecnio.ahm.listener.bukkit.AttackListener;
 import me.tecnio.ahm.listener.bukkit.BrandListener;
 import me.tecnio.ahm.listener.bukkit.BreakListener;
 import me.tecnio.ahm.listener.bukkit.RegistrationListener;
@@ -152,6 +153,7 @@ public enum AntiHaxerman {
         Bukkit.getPluginManager().registerEvents(new RegistrationListener(), this.plugin);
         Bukkit.getPluginManager().registerEvents(get(ChecksGui.class), this.plugin);
         Bukkit.getPluginManager().registerEvents(new BreakListener(), this.plugin);
+        Bukkit.getPluginManager().registerEvents(new AttackListener(), this.plugin);
         Bukkit.getPluginManager().registerEvents(get(BrandListener.class), this.plugin);
         Bukkit.getMessenger().registerIncomingPluginChannel(this.plugin, BrandListener.CHANNEL, get(BrandListener.class));
     }

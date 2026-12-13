@@ -40,6 +40,12 @@ public final class NetworkFilter {
                 GPacketPlayServerEntityEffectRemove.class,
                 GPacketPlayServerUpdateAttributes.class,
                 GPacketPlayServerEntityVelocity.class,
+                GPacketPlayServerExplosion.class,
+                GPacketPlayClientClientCommand.class,
+                GPacketPlayClientWindowClick.class,
+                GPacketPlayClientWindowClose.class,
+                GPacketPlayServerWindowOpen.class,
+                GPacketPlayServerWindowClose.class,
                 GPacketPlayClientBlockDig.class
         ));
     }

@@ -27,6 +27,7 @@ import me.tecnio.ahm.check.impl.interact.InteractE;
 import me.tecnio.ahm.check.impl.interact.InteractF;
 import me.tecnio.ahm.check.impl.interact.InteractG;
 import me.tecnio.ahm.check.impl.protocol.*;
+import me.tecnio.ahm.check.impl.reach.ReachA;
 import me.tecnio.ahm.check.impl.scaffold.ScaffoldA;
 import me.tecnio.ahm.check.impl.scaffold.ScaffoldB;
 import me.tecnio.ahm.check.impl.scaffold.ScaffoldC;
@@ -97,6 +98,8 @@ public final class CheckManager {
         this.checks.add(ProtocolF.class);
         this.checks.add(ProtocolG.class);
         this.checks.add(ProtocolH.class);
+
+        this.checks.add(ReachA.class);
 
         this.checks.add(ScaffoldA.class);
         this.checks.add(ScaffoldB.class);

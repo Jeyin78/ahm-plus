@@ -27,7 +27,9 @@ public final class ConfigManager {
 
     private String alertFormat, alertClickCommand, alertSound, banBroadcast;
     private int autoClickerMaxCps, violationResetMinutes;
-    private double maxHorizontalSpeed, maxVerticalSpeed, maxWaterHorizontal, maxWaterVertical, maxTeleportSpeed;
+    private double maxHorizontalSpeed, maxVerticalSpeed, maxWaterHorizontal, maxWaterVertical, maxTeleportSpeed,
+            maxReach, hitboxReach, hitboxExpand;
+    private int hitboxBuffer;
     private String violationResetMessage;
     private List<String> alertHover;
 
@@ -90,6 +92,10 @@ public final class ConfigManager {
         write("violations.reset-message", "&7[&4AHM&7] &7All violation levels have been reset.");
         write("checks.Interact.F.max-speed", 0.16D);
         write("checks.Interact.G.max-speed", 0.18D);
+        write("checks.Reach.A.max-distance", 5.0D);
+        write("checks.Hitbox.A.reach", 3.0D);
+        write("checks.Hitbox.A.expand", 0.0D);
+        write("checks.Hitbox.A.buffer", 2);
         write("checks.Speed.C.max-speed", 1.0D);
         write("checks.Speed.F.max-speed", 1.5D);
         write("checks.Speed.D.max-speed", 0.6D);
@@ -158,6 +164,11 @@ public final class ConfigManager {
                 : config.getString("punishment.ban-broadcast");
         this.maxHorizontalSpeed = config.getDouble("checks.Speed.C.max-speed", 1.0D);
         this.maxVerticalSpeed = config.getDouble("checks.Speed.D.max-speed", 0.6D);
+        this.maxReach = config.getDouble("checks.Reach.A.max-distance", 5.0D);
+        this.hitboxReach = config.getDouble("checks.Hitbox.A.reach", 3.0D);
+        // Shrinking much further than this would leave no hitbox at all.
+        this.hitboxExpand = Math.max(-0.3D, config.getDouble("checks.Hitbox.A.expand", 0.0D));
+        this.hitboxBuffer = config.getInt("checks.Hitbox.A.buffer", 2);
         this.maxTeleportSpeed = config.getDouble("checks.Speed.F.max-speed", 1.5D);
         this.maxWaterHorizontal = config.getDouble("checks.Interact.F.max-speed", 0.16D);
         this.maxWaterVertical = config.getDouble("checks.Interact.G.max-speed", 0.18D);

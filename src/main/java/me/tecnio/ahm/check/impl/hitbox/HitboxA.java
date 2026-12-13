@@ -5,7 +5,9 @@ import ac.artemis.packet.wrapper.client.PacketPlayClientFlying;
 import ac.artemis.packet.wrapper.client.PacketPlayClientUseEntity;
 import cc.ghast.packet.wrapper.mc.PlayerEnums;
 import cc.ghast.packet.wrapper.packet.play.client.GPacketPlayClientUseEntity;
+import me.tecnio.ahm.AntiHaxerman;
 import me.tecnio.ahm.check.Check;
+import me.tecnio.ahm.config.ConfigManager;
 import me.tecnio.ahm.check.api.annotations.CheckManifest;
 import me.tecnio.ahm.check.type.PacketCheck;
 import me.tecnio.ahm.data.PlayerData;
@@ -43,6 +45,11 @@ public final class HitboxA extends Check implements PacketCheck {
                     targetX + 0.4F, targetY + 1.9F, targetZ + 0.4F
             );
 
+            final ConfigManager config = AntiHaxerman.get(ConfigManager.class);
+            final double expand = config.getHitboxExpand();
+
+            boundingBox = boundingBox.expand(expand, expand, expand);
+
             if (this.isExempt(ExemptType.SLOW)) boundingBox = boundingBox.expand(0.03, 0.03, 0.03);
 
             for (final boolean rotation : BOOLEANS) {
@@ -65,7 +72,7 @@ public final class HitboxA extends Check implements PacketCheck {
                     || target.isSleeping();
 
             if (!intersection && !exempt) {
-                if (this.buffer.increase() > 2) {
+                if (this.buffer.increase() > config.getHitboxBuffer()) {
                     this.fail();
                 }
             } else {
@@ -94,7 +101,8 @@ public final class HitboxA extends Check implements PacketCheck {
 
         final Vec3 vec3 = new Vec3(lastX, lastY + this.getEyeHeight(sneak), lastZ);
         final Vec3 vec31 = this.getVectorForRotation(pitch, yaw);
-        final Vec3 vec32 = vec3.add(new Vec3(vec31.xCoord * 3.0D, vec31.yCoord * 3.0D, vec31.zCoord * 3.0D));
+        final double reach = AntiHaxerman.get(ConfigManager.class).getHitboxReach();
+        final Vec3 vec32 = vec3.add(new Vec3(vec31.xCoord * reach, vec31.yCoord * reach, vec31.zCoord * reach));
 
         return bb.calculateIntercept(vec3, vec32);
     }

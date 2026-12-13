@@ -67,7 +67,10 @@ public final class ChecksGui implements Listener {
         for (final Class<?> check : AntiHaxerman.get(CheckManager.class).getChecks()) {
             final CheckManifest info = check.getAnnotation(CheckManifest.class);
 
-            categories.computeIfAbsent(info.name(), name -> new ArrayList<>()).add(info);
+            // Hitbox is shown with the reach checks. Its config section keeps its own name.
+            final String category = info.name().equals("Hitbox") ? "Reach" : info.name();
+
+            categories.computeIfAbsent(category, name -> new ArrayList<>()).add(info);
         }
 
         this.mainMenu = new Menu(null, new ArrayList<>(), SIZE, "&4AntiHaxerman Checks");
@@ -188,7 +191,7 @@ public final class ChecksGui implements Listener {
             case "FastBreak": return Material.DIAMOND_PICKAXE;
             case "Flight": return Material.FEATHER;
             case "GroundSpoof": return Material.DIAMOND_BOOTS;
-            case "Hitbox": return Material.ARMOR_STAND;
+            case "Reach": return Material.FISHING_ROD;
             case "Interact": return Material.CHEST;
             case "NoSlow": return Material.SOUL_SAND;
             case "Protocol": return Material.PAPER;
