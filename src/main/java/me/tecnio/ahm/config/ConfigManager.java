@@ -8,6 +8,7 @@ import me.tecnio.ahm.check.api.annotations.CheckManifest;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import org.bukkit.configuration.ConfigurationSection;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -40,6 +41,14 @@ public final class ConfigManager {
         final List<Class<?>> checks = AntiHaxerman.get(CheckManager.class).getChecks();
 
         plugin.saveDefaultConfig();
+
+        // Carries the settings of the old Reach A section over to its new name.
+        final ConfigurationSection oldReach = config.getConfigurationSection("checks.Reach.A");
+
+        if (oldReach != null && !config.contains("checks.Fakelag.A")) {
+            oldReach.getValues(false).forEach((key, value) -> config.set("checks.Fakelag.A." + key, value));
+            config.set("checks.Reach", null);
+        }
 
         for (final Class<?> check : checks) {
             final CheckManifest info = check.getAnnotation(CheckManifest.class);
@@ -92,7 +101,7 @@ public final class ConfigManager {
         write("violations.reset-message", "&7[&4AHM&7] &7All violation levels have been reset.");
         write("checks.Interact.F.max-speed", 0.16D);
         write("checks.Interact.G.max-speed", 0.18D);
-        write("checks.Reach.A.max-distance", 5.0D);
+        write("checks.Fakelag.A.max-distance", 5.0D);
         write("checks.Hitbox.A.reach", 3.0D);
         write("checks.Hitbox.A.expand", 0.0D);
         write("checks.Hitbox.A.buffer", 2);
@@ -164,7 +173,7 @@ public final class ConfigManager {
                 : config.getString("punishment.ban-broadcast");
         this.maxHorizontalSpeed = config.getDouble("checks.Speed.C.max-speed", 1.0D);
         this.maxVerticalSpeed = config.getDouble("checks.Speed.D.max-speed", 0.6D);
-        this.maxReach = config.getDouble("checks.Reach.A.max-distance", 5.0D);
+        this.maxReach = config.getDouble("checks.Fakelag.A.max-distance", 5.0D);
         this.hitboxReach = config.getDouble("checks.Hitbox.A.reach", 3.0D);
         // Shrinking much further than this would leave no hitbox at all.
         this.hitboxExpand = Math.max(-0.3D, config.getDouble("checks.Hitbox.A.expand", 0.0D));
