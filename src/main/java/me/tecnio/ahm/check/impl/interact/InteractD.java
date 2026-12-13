@@ -14,7 +14,6 @@ import me.tecnio.ahm.check.type.PacketCheck;
 import me.tecnio.ahm.data.PlayerData;
 import me.tecnio.ahm.data.tracker.impl.PositionTracker;
 import me.tecnio.ahm.exempt.ExemptType;
-import me.tecnio.ahm.util.player.PlayerUtil;
 
 @CheckManifest(name = "Interact", type = "D", description = "Detects walking with an inventory or GUI open.",
         threshold = 10)
@@ -22,6 +21,7 @@ public final class InteractD extends Check implements PacketCheck {
 
     // Ticks allowed for momentum to wear off after a window opens.
     private static final int GRACE = 10;
+    private static final double MAX = 0.1D;
 
     private boolean open;
     private int ticks;
@@ -67,9 +67,9 @@ public final class InteractD extends Check implements PacketCheck {
                 || this.isExempt(ExemptType.JOIN, ExemptType.TELEPORTED_RECENTLY, ExemptType.FLIGHT,
                         ExemptType.VEHICLE, ExemptType.PISTON, ExemptType.ICE, ExemptType.SLIME, ExemptType.CHUNK);
 
-        final double max = 0.15D * Math.max(1.0D, PlayerUtil.getAttributeSpeed(data, false) / 0.1D);
-
-        if (!exempt && position.getDeltaXZ() > max) {
+        // A player with a window open cannot press movement keys, so after the grace
+        // period they should be at a standstill, whatever their speed effects are.
+        if (!exempt && position.getDeltaXZ() > MAX) {
             if (buffer.increase() > 5) {
                 this.fail("xz=%.3f ticks=%s", position.getDeltaXZ(), this.ticks);
                 buffer.reset();

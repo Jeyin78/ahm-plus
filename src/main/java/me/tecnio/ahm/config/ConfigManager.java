@@ -27,7 +27,7 @@ public final class ConfigManager {
 
     private String alertFormat, alertClickCommand, alertSound, banBroadcast;
     private int autoClickerMaxCps, violationResetMinutes;
-    private double maxHorizontalSpeed, maxVerticalSpeed;
+    private double maxHorizontalSpeed, maxVerticalSpeed, maxWaterHorizontal, maxWaterVertical;
     private String violationResetMessage;
     private List<String> alertHover;
 
@@ -88,6 +88,8 @@ public final class ConfigManager {
         write("alerts.sound", "ORB_PICKUP");
         write("violations.reset-minutes", 8);
         write("violations.reset-message", "&7[&4AHM&7] &7All violation levels have been reset.");
+        write("checks.Interact.F.max-speed", 0.16D);
+        write("checks.Interact.G.max-speed", 0.18D);
         write("checks.Speed.C.max-speed", 1.0D);
         write("checks.Speed.D.max-speed", 0.6D);
 
@@ -144,6 +146,8 @@ public final class ConfigManager {
                 : config.getString("punishment.ban-broadcast");
         this.maxHorizontalSpeed = config.getDouble("checks.Speed.C.max-speed", 1.0D);
         this.maxVerticalSpeed = config.getDouble("checks.Speed.D.max-speed", 0.6D);
+        this.maxWaterHorizontal = config.getDouble("checks.Interact.F.max-speed", 0.16D);
+        this.maxWaterVertical = config.getDouble("checks.Interact.G.max-speed", 0.18D);
         this.violationResetMinutes = config.getInt("violations.reset-minutes", 8);
         this.violationResetMessage = config.getString("violations.reset-message");
 
