@@ -1,5 +1,7 @@
 package me.tecnio.ahm.check;
 
+import me.tecnio.ahm.check.type.TeleportSensitive;
+
 import lombok.Getter;
 import lombok.Setter;
 import me.tecnio.ahm.AntiHaxerman;
@@ -85,6 +87,10 @@ public abstract class Check {
     }
 
     protected final void fail(final String debug) {
+        // Ignore flags for one second around a teleport.
+        if (!(this instanceof TeleportSensitive)
+                && System.currentTimeMillis() - data.getPositionTracker().getLastTeleportTime() < 1000L) return;
+
         final AlertManager alertManager = AntiHaxerman.get(AlertManager.class);
 
         alertManager.handleAlert(this, debug);

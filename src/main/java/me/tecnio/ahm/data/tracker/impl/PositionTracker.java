@@ -71,6 +71,7 @@ public final class PositionTracker extends Tracker {
 
     private final TickTimer ticksSinceTeleport = new TickTimer(this.data);
     private final TickTimer ticksSinceServerPosition = new TickTimer(this.data);
+    private volatile long lastTeleportTime;
 
     public PositionTracker(final PlayerData data) {
         super(data);
@@ -155,6 +156,7 @@ public final class PositionTracker extends Tracker {
                     if (x && y && z) {
                         this.teleported = true;
                         this.ticksSinceTeleport.reset();
+                        this.lastTeleportTime = System.currentTimeMillis();
 
                         data.setTicks(data.getTicks() - 1);
 
@@ -174,6 +176,7 @@ public final class PositionTracker extends Tracker {
             final GPacketPlayServerPosition wrapper = ((GPacketPlayServerPosition) packet);
 
             this.ticksSinceServerPosition.reset();
+            this.lastTeleportTime = System.currentTimeMillis();
 
             data.getConnectionTracker().confirm(() -> this.teleportQueue.add(
                     new Teleport(wrapper.getX(), wrapper.getY(), wrapper.getZ(), wrapper.getFlags())));

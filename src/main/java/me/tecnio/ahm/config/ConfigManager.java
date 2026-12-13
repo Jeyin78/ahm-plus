@@ -27,7 +27,7 @@ public final class ConfigManager {
 
     private String alertFormat, alertClickCommand, alertSound, banBroadcast;
     private int autoClickerMaxCps, violationResetMinutes;
-    private double maxHorizontalSpeed, maxVerticalSpeed, maxWaterHorizontal, maxWaterVertical;
+    private double maxHorizontalSpeed, maxVerticalSpeed, maxWaterHorizontal, maxWaterVertical, maxTeleportSpeed;
     private String violationResetMessage;
     private List<String> alertHover;
 
@@ -51,7 +51,7 @@ public final class ConfigManager {
             final String header = "checks." + name + "." + type;
 
             // Added separately so that existing config files get the new option too.
-            final boolean setbackDefault = name.equalsIgnoreCase("Flight") || name.equalsIgnoreCase("Speed");
+            final boolean setbackDefault = false;
 
             if (config.contains(header)) {
                 write(header + ".setback", setbackDefault);
@@ -91,6 +91,7 @@ public final class ConfigManager {
         write("checks.Interact.F.max-speed", 0.16D);
         write("checks.Interact.G.max-speed", 0.18D);
         write("checks.Speed.C.max-speed", 1.0D);
+        write("checks.Speed.F.max-speed", 1.5D);
         write("checks.Speed.D.max-speed", 0.6D);
 
         final List<String> broadcast = Arrays.asList(
@@ -123,6 +124,17 @@ public final class ConfigManager {
             config.set("config-version", 1);
         }
 
+        // Turns setbacks off once on existing configs. Later changes are kept.
+        if (config.getInt("config-version", 0) < 2) {
+            for (final Class<?> check : checks) {
+                final CheckManifest info = check.getAnnotation(CheckManifest.class);
+
+                config.set("checks." + info.name() + "." + info.type() + ".setback", false);
+            }
+
+            config.set("config-version", 2);
+        }
+
         plugin.saveConfig();
         plugin.reloadConfig();
     }
@@ -146,6 +158,7 @@ public final class ConfigManager {
                 : config.getString("punishment.ban-broadcast");
         this.maxHorizontalSpeed = config.getDouble("checks.Speed.C.max-speed", 1.0D);
         this.maxVerticalSpeed = config.getDouble("checks.Speed.D.max-speed", 0.6D);
+        this.maxTeleportSpeed = config.getDouble("checks.Speed.F.max-speed", 1.5D);
         this.maxWaterHorizontal = config.getDouble("checks.Interact.F.max-speed", 0.16D);
         this.maxWaterVertical = config.getDouble("checks.Interact.G.max-speed", 0.18D);
         this.violationResetMinutes = config.getInt("violations.reset-minutes", 8);

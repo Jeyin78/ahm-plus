@@ -17,6 +17,7 @@ import me.tecnio.ahm.check.impl.flight.FlightB;
 import me.tecnio.ahm.check.impl.flight.FlightC;
 import me.tecnio.ahm.check.impl.flight.FlightD;
 import me.tecnio.ahm.check.impl.groundspoof.GroundSpoofA;
+import me.tecnio.ahm.check.impl.groundspoof.GroundSpoofB;
 import me.tecnio.ahm.check.impl.hitbox.HitboxA;
 import me.tecnio.ahm.check.impl.interact.InteractA;
 import me.tecnio.ahm.check.impl.interact.InteractB;
@@ -37,6 +38,7 @@ import me.tecnio.ahm.check.impl.speed.SpeedB;
 import me.tecnio.ahm.check.impl.speed.SpeedC;
 import me.tecnio.ahm.check.impl.speed.SpeedD;
 import me.tecnio.ahm.check.impl.speed.SpeedE;
+import me.tecnio.ahm.check.impl.speed.SpeedF;
 import me.tecnio.ahm.check.impl.timer.TimerA;
 import me.tecnio.ahm.check.impl.velocity.VelocityA;
 import me.tecnio.ahm.check.impl.velocity.VelocityB;
@@ -72,6 +74,7 @@ public final class CheckManager {
         this.checks.add(FlightD.class);
 
         this.checks.add(GroundSpoofA.class);
+        this.checks.add(GroundSpoofB.class);
 
         this.checks.add(HitboxA.class);
 
@@ -105,6 +108,7 @@ public final class CheckManager {
         this.checks.add(SpeedC.class);
         this.checks.add(SpeedD.class);
         this.checks.add(SpeedE.class);
+        this.checks.add(SpeedF.class);
 
         this.checks.add(TimerA.class);
 
