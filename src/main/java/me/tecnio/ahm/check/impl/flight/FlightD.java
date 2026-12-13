@@ -2,13 +2,12 @@ package me.tecnio.ahm.check.impl.flight;
 
 import me.tecnio.ahm.check.Check;
 import me.tecnio.ahm.check.api.annotations.CheckManifest;
-import me.tecnio.ahm.check.api.enums.CheckState;
 import me.tecnio.ahm.check.type.PositionCheck;
 import me.tecnio.ahm.data.PlayerData;
 import me.tecnio.ahm.exempt.ExemptType;
 import me.tecnio.ahm.update.PositionUpdate;
 
-@CheckManifest(name = "Flight", type = "D", description = "Checks for invalid fall motion.", state = CheckState.EXPERIMENTAL)
+@CheckManifest(name = "Flight", type = "D", description = "Checks for invalid fall motion.")
 public class FlightD extends Check implements PositionCheck {
 
     public FlightD(final PlayerData data) {

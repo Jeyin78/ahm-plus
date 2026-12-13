@@ -2,7 +2,6 @@ package me.tecnio.ahm.check.impl.speed;
 
 import me.tecnio.ahm.check.Check;
 import me.tecnio.ahm.check.api.annotations.CheckManifest;
-import me.tecnio.ahm.check.api.enums.CheckState;
 import me.tecnio.ahm.check.type.PositionCheck;
 import me.tecnio.ahm.data.PlayerData;
 import me.tecnio.ahm.data.tracker.impl.PositionTracker;
@@ -13,7 +12,7 @@ import org.bukkit.GameMode;
 import org.bukkit.potion.PotionEffectType;
 
 @CheckManifest(name = "Speed", type = "E", description = "Detects moving too fast right after a teleport.",
-        state = CheckState.EXPERIMENTAL, threshold = 35)
+        threshold = 35)
 public final class SpeedE extends Check implements PositionCheck {
 
     public SpeedE(final PlayerData data) {

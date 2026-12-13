@@ -64,13 +64,8 @@ public final class ConfigManager {
             final String banning = header + ".punish";
             final String maxVl = header + ".max-vl";
 
-            write(enabled, true);
-            // The newer checks only alert until you have tested them.
-            write(banning, !name.equals("FastBreak") && !name.equals("BedAura")
-                    && !(name.equals("Speed") && (type.equals("C") || type.equals("D") || type.equals("E")))
-                    && !(name.equals("Scaffold") && !type.equals("A"))
-                    && !(name.equals("Aura") && type.equals("D"))
-                    && !name.equals("NoSlow"));
+            write(enabled, !(name.equals("Velocity") && type.equals("C")));
+            write(banning, true);
             write(maxVl, threshold);
             write(header + ".setback", setbackDefault);
 
@@ -108,6 +103,23 @@ public final class ConfigManager {
         }
 
         write("punishment.ban-broadcast", broadcast);
+
+        // Runs once, so changes made afterwards are kept.
+        if (config.getInt("config-version", 0) < 1) {
+            for (final Class<?> check : checks) {
+                final CheckManifest info = check.getAnnotation(CheckManifest.class);
+                final String header = "checks." + info.name() + "." + info.type();
+
+                config.set(header + ".punish", true);
+
+                if (config.getStringList(header + ".commands").isEmpty()) {
+                    config.set(header + ".commands", Collections.singletonList("ban %player% Cheating"));
+                }
+            }
+
+            config.set("checks.Velocity.C.enabled", false);
+            config.set("config-version", 1);
+        }
 
         plugin.saveConfig();
         plugin.reloadConfig();
