@@ -11,6 +11,8 @@ import me.tecnio.ahm.command.impl.ChecksCommand;
 import me.tecnio.ahm.command.impl.DefaultCommand;
 import me.tecnio.ahm.command.impl.GuiCommand;
 import me.tecnio.ahm.command.impl.ReloadCommand;
+import me.tecnio.ahm.command.impl.LogsCommand;
+import me.tecnio.ahm.alert.LogManager;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.scheduler.BukkitTask;
@@ -84,6 +86,9 @@ public enum AntiHaxerman {
         final ChecksGui gui = this.serviceRegistry.getOrNull(ChecksGui.class);
         if (gui != null) gui.closeAll();
 
+        final LogManager logs = this.serviceRegistry.getOrNull(LogManager.class);
+        if (logs != null) logs.shutdown();
+
         terminateManagers();
     }
 
@@ -139,6 +144,7 @@ public enum AntiHaxerman {
         install(AlertManager.class, new AlertManager());
         install(ChecksGui.class, new ChecksGui());
         install(BrandListener.class, new BrandListener());
+        install(LogManager.class, new LogManager(this.plugin.getDataFolder(), this.logger));
         install(PaperCommandManager.class, new PaperCommandManager(this.plugin));
     }
 
@@ -173,7 +179,8 @@ public enum AntiHaxerman {
                 new InfoCommand(),
                 new ChecksCommand(),
                 new GuiCommand(),
-                new ReloadCommand()
+                new ReloadCommand(),
+                new LogsCommand()
         ).forEach(ahmCommand -> {
             get(PaperCommandManager.class).registerCommand(ahmCommand);
         });

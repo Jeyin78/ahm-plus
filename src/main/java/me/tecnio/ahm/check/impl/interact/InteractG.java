@@ -16,13 +16,18 @@ public final class InteractG extends WaterCheck {
     }
 
     @Override
+    int graceTicks() {
+        return AntiHaxerman.get(ConfigManager.class).getWaterGraceG();
+    }
+
+    @Override
     void checkSpeed(final Location location) {
         final double max = AntiHaxerman.get(ConfigManager.class).getMaxWaterVertical();
         final double speed = data.getPositionTracker().getDeltaY();
 
         // Climbing out at a ledge gives a normal boost upwards.
         if (speed > max && !isNearSolid(location)) {
-            if (buffer.increase() > 2) {
+            if (buffer.increase() > AntiHaxerman.get(ConfigManager.class).getWaterBufferG()) {
                 this.fail("Speed: %.3f Max: %.3f", speed, max);
                 buffer.reset();
             }

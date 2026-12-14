@@ -5,7 +5,7 @@ import me.tecnio.ahm.data.PlayerData;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
-@CheckManifest(name = "NoSlow", type = "A", description = "Detects eating while walking at normal speed.",
+@CheckManifest(name = "NoSlow", type = "A", description = "Detects eating or drinking while walking at normal speed.",
         threshold = 10)
 public final class NoSlowA extends NoSlowCheck {
 
@@ -15,7 +15,12 @@ public final class NoSlowA extends NoSlowCheck {
 
     @Override
     boolean startsUsing(final ItemStack item) {
-        if (isCreative() || !item.getType().isEdible()) return false;
+        if (isCreative()) return false;
+
+        // Milk and drinkable potions slow the player too. Bit 0x4000 marks a splash potion.
+        if (item.getType() == Material.MILK_BUCKET) return true;
+        if (item.getType() == Material.POTION) return (item.getDurability() & 0x4000) == 0;
+        if (!item.getType().isEdible()) return false;
 
         // A full player can only eat golden apples.
         return item.getType() == Material.GOLDEN_APPLE || data.getPlayer().getFoodLevel() < 20;

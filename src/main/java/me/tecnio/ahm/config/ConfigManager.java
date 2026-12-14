@@ -30,7 +30,8 @@ public final class ConfigManager {
     private int autoClickerMaxCps, violationResetMinutes;
     private double maxHorizontalSpeed, maxVerticalSpeed, maxWaterHorizontal, maxWaterVertical, maxTeleportSpeed,
             maxReach, hitboxReach, hitboxExpand;
-    private int hitboxBuffer;
+    private int hitboxBuffer, waterGraceF, waterBufferF, waterGraceG, waterBufferG;
+    private boolean detectDoubleClick;
     private String violationResetMessage;
     private List<String> alertHover;
 
@@ -75,7 +76,9 @@ public final class ConfigManager {
             final String banning = header + ".punish";
             final String maxVl = header + ".max-vl";
 
-            write(enabled, !(name.equals("Velocity") && type.equals("C")));
+            final boolean disabled = Arrays.asList("Velocity.C", "Aura.B", "GroundSpoof.A", "Interact.F")
+                    .contains(name + "." + type);
+            write(enabled, !disabled);
             write(banning, true);
             write(maxVl, threshold);
             write(header + ".setback", setbackDefault);
@@ -105,6 +108,11 @@ public final class ConfigManager {
         write("checks.Hitbox.A.reach", 3.0D);
         write("checks.Hitbox.A.expand", 0.0D);
         write("checks.Hitbox.A.buffer", 2);
+        write("checks.AutoClicker.B.detect-double-click", false);
+        write("checks.Interact.F.grace-ticks", 10);
+        write("checks.Interact.F.buffer", 5);
+        write("checks.Interact.G.grace-ticks", 10);
+        write("checks.Interact.G.buffer", 2);
         write("checks.Speed.C.max-speed", 1.0D);
         write("checks.Speed.F.max-speed", 1.5D);
         write("checks.Speed.D.max-speed", 0.6D);
@@ -150,6 +158,14 @@ public final class ConfigManager {
             config.set("config-version", 2);
         }
 
+        if (config.getInt("config-version", 0) < 3) {
+            for (final String id : Arrays.asList("Aura.B", "GroundSpoof.A", "Interact.F")) {
+                config.set("checks." + id + ".enabled", false);
+            }
+
+            config.set("config-version", 3);
+        }
+
         plugin.saveConfig();
         plugin.reloadConfig();
     }
@@ -173,6 +189,11 @@ public final class ConfigManager {
                 : config.getString("punishment.ban-broadcast");
         this.maxHorizontalSpeed = config.getDouble("checks.Speed.C.max-speed", 1.0D);
         this.maxVerticalSpeed = config.getDouble("checks.Speed.D.max-speed", 0.6D);
+        this.detectDoubleClick = config.getBoolean("checks.AutoClicker.B.detect-double-click", false);
+        this.waterGraceF = config.getInt("checks.Interact.F.grace-ticks", 10);
+        this.waterBufferF = config.getInt("checks.Interact.F.buffer", 5);
+        this.waterGraceG = config.getInt("checks.Interact.G.grace-ticks", 10);
+        this.waterBufferG = config.getInt("checks.Interact.G.buffer", 2);
         this.maxReach = config.getDouble("checks.Fakelag.A.max-distance", 5.0D);
         this.hitboxReach = config.getDouble("checks.Hitbox.A.reach", 3.0D);
         // Shrinking much further than this would leave no hitbox at all.

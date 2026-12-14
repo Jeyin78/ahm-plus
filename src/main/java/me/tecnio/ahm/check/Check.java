@@ -1,5 +1,6 @@
 package me.tecnio.ahm.check;
 
+import me.tecnio.ahm.alert.LogManager;
 import me.tecnio.ahm.check.type.TeleportSensitive;
 
 import lombok.Getter;
@@ -94,6 +95,8 @@ public abstract class Check {
         final AlertManager alertManager = AntiHaxerman.get(AlertManager.class);
 
         alertManager.handleAlert(this, debug);
+
+        AntiHaxerman.get(LogManager.class).record(data.getPlayer().getName(), this.name + this.type);
 
         if (this.isSetback()) data.getSetbackTracker().setback();
 

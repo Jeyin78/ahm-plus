@@ -19,6 +19,11 @@ public final class InteractF extends WaterCheck {
     }
 
     @Override
+    int graceTicks() {
+        return AntiHaxerman.get(ConfigManager.class).getWaterGraceF();
+    }
+
+    @Override
     void checkSpeed(final Location location) {
         double max = AntiHaxerman.get(ConfigManager.class).getMaxWaterHorizontal();
 
@@ -33,7 +38,7 @@ public final class InteractF extends WaterCheck {
         final double speed = data.getPositionTracker().getDeltaXZ();
 
         if (speed > max) {
-            if (buffer.increase() > 5) {
+            if (buffer.increase() > AntiHaxerman.get(ConfigManager.class).getWaterBufferF()) {
                 this.fail("Speed: %.3f Max: %.3f", speed, max);
                 buffer.reset();
             }

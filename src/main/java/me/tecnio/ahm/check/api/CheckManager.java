@@ -10,6 +10,7 @@ import me.tecnio.ahm.check.impl.aura.AuraB;
 import me.tecnio.ahm.check.impl.aura.AuraC;
 import me.tecnio.ahm.check.impl.aura.AuraD;
 import me.tecnio.ahm.check.impl.autoclicker.AutoClickerA;
+import me.tecnio.ahm.check.impl.autoclicker.AutoClickerB;
 import me.tecnio.ahm.check.impl.bedaura.BedAuraA;
 import me.tecnio.ahm.check.impl.fastbreak.FastBreakA;
 import me.tecnio.ahm.check.impl.flight.FlightA;
@@ -18,6 +19,7 @@ import me.tecnio.ahm.check.impl.flight.FlightC;
 import me.tecnio.ahm.check.impl.flight.FlightD;
 import me.tecnio.ahm.check.impl.groundspoof.GroundSpoofA;
 import me.tecnio.ahm.check.impl.groundspoof.GroundSpoofB;
+import me.tecnio.ahm.check.impl.groundspoof.GroundSpoofC;
 import me.tecnio.ahm.check.impl.hitbox.HitboxA;
 import me.tecnio.ahm.check.impl.interact.InteractA;
 import me.tecnio.ahm.check.impl.interact.InteractB;
@@ -64,6 +66,7 @@ public final class CheckManager {
         this.checks.add(AuraD.class);
 
         this.checks.add(AutoClickerA.class);
+        this.checks.add(AutoClickerB.class);
 
         this.checks.add(BedAuraA.class);
 
@@ -76,6 +79,7 @@ public final class CheckManager {
 
         this.checks.add(GroundSpoofA.class);
         this.checks.add(GroundSpoofB.class);
+        this.checks.add(GroundSpoofC.class);
 
         this.checks.add(HitboxA.class);
 

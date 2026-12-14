@@ -15,9 +15,6 @@ import org.bukkit.block.Block;
  */
 abstract class WaterCheck extends Check implements PositionCheck {
 
-    // Ticks allowed for momentum from land or a fall to wear off.
-    private static final int GRACE = 10;
-
     private int ticks;
 
     WaterCheck(final PlayerData data) {
@@ -25,6 +22,9 @@ abstract class WaterCheck extends Check implements PositionCheck {
     }
 
     abstract void checkSpeed(Location location);
+
+    /** Ticks allowed for momentum from land or a fall to wear off. */
+    abstract int graceTicks();
 
     @Override
     public void handle(final PositionUpdate update) {
@@ -45,7 +45,7 @@ abstract class WaterCheck extends Check implements PositionCheck {
             return;
         }
 
-        if (++this.ticks > GRACE) checkSpeed(location);
+        if (++this.ticks > graceTicks()) checkSpeed(location);
     }
 
     private boolean isLiquidAt(final Location location, final double offset) {
