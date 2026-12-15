@@ -1,6 +1,8 @@
 package me.tecnio.ahm.check.impl.groundspoof;
 
+import me.tecnio.ahm.AntiHaxerman;
 import me.tecnio.ahm.check.Check;
+import me.tecnio.ahm.config.ConfigManager;
 import me.tecnio.ahm.check.api.annotations.CheckManifest;
 import me.tecnio.ahm.check.type.PositionCheck;
 import me.tecnio.ahm.data.PlayerData;
@@ -13,7 +15,7 @@ import org.bukkit.Material;
 import org.bukkit.block.Block;
 
 @CheckManifest(name = "GroundSpoof", type = "C", description = "Detects jumping in mid-air (AirJump).",
-        threshold = 5)
+        threshold = 20)
 public final class GroundSpoofC extends Check implements PositionCheck {
 
     public GroundSpoofC(final PlayerData data) {
@@ -31,6 +33,10 @@ public final class GroundSpoofC extends Check implements PositionCheck {
                 || data.getVelocityTracker().getTicksSinceExplosion() < 20
                 || this.isExempt(ExemptType.JOIN, ExemptType.TELEPORT, ExemptType.FLIGHT, ExemptType.VEHICLE,
                         ExemptType.BOAT, ExemptType.PISTON, ExemptType.CHUNK)) return;
+
+        // A block placed under the player is only on the server a moment later.
+        if (AntiHaxerman.get(ConfigManager.class).isGroundSpoofCExemptPlacing()
+                && System.currentTimeMillis() - data.getActionTracker().getLastPlaceTime() < 500L) return;
 
         final double speed = data.getPositionTracker().getDeltaY();
         final double last = data.getPositionTracker().getLastDeltaY();

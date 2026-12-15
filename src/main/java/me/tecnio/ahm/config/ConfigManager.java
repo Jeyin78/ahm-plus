@@ -31,7 +31,8 @@ public final class ConfigManager {
     private double maxHorizontalSpeed, maxVerticalSpeed, maxWaterHorizontal, maxWaterVertical, maxTeleportSpeed,
             maxReach, hitboxReach, hitboxExpand;
     private int hitboxBuffer, waterGraceF, waterBufferF, waterGraceG, waterBufferG;
-    private boolean detectDoubleClick;
+    private boolean detectDoubleClick, groundSpoofCExemptPlacing;
+    private int autoClickerWindow;
     private String violationResetMessage;
     private List<String> alertHover;
 
@@ -109,6 +110,8 @@ public final class ConfigManager {
         write("checks.Hitbox.A.expand", 0.0D);
         write("checks.Hitbox.A.buffer", 2);
         write("checks.AutoClicker.B.detect-double-click", false);
+        write("checks.AutoClicker.B.window-ticks", 2);
+        write("checks.GroundSpoof.C.exempt-placing", true);
         write("checks.Interact.F.grace-ticks", 10);
         write("checks.Interact.F.buffer", 5);
         write("checks.Interact.G.grace-ticks", 10);
@@ -166,6 +169,12 @@ public final class ConfigManager {
             config.set("config-version", 3);
         }
 
+        // GroundSpoof C now bans at 20 VL instead of 5. Runs once.
+        if (config.getInt("config-version", 0) < 4) {
+            config.set("checks.GroundSpoof.C.max-vl", 20);
+            config.set("config-version", 4);
+        }
+
         plugin.saveConfig();
         plugin.reloadConfig();
     }
@@ -189,6 +198,8 @@ public final class ConfigManager {
                 : config.getString("punishment.ban-broadcast");
         this.maxHorizontalSpeed = config.getDouble("checks.Speed.C.max-speed", 1.0D);
         this.maxVerticalSpeed = config.getDouble("checks.Speed.D.max-speed", 0.6D);
+        this.autoClickerWindow = Math.max(1, config.getInt("checks.AutoClicker.B.window-ticks", 2));
+        this.groundSpoofCExemptPlacing = config.getBoolean("checks.GroundSpoof.C.exempt-placing", true);
         this.detectDoubleClick = config.getBoolean("checks.AutoClicker.B.detect-double-click", false);
         this.waterGraceF = config.getInt("checks.Interact.F.grace-ticks", 10);
         this.waterBufferF = config.getInt("checks.Interact.F.buffer", 5);

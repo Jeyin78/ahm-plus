@@ -24,6 +24,7 @@ public final class ActionTracker extends Tracker {
     private int hits;
 
     private boolean blocking, placing;
+    private volatile long lastPlaceTime;
 
     public ActionTracker(final PlayerData data) {
         super(data);
@@ -76,6 +77,7 @@ public final class ActionTracker extends Tracker {
 
 
             this.placing = true;
+            this.lastPlaceTime = System.currentTimeMillis();
         } else if (packet instanceof GPacketPlayClientBlockDig) {
             final GPacketPlayClientBlockDig wrapper = ((GPacketPlayClientBlockDig) packet);
 
