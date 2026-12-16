@@ -173,6 +173,23 @@ public enum AntiHaxerman {
     private void registerCommands() {
         get(PaperCommandManager.class).enableUnstableAPI("help");
 
+        // Online players first, then anyone who only has a log file.
+        get(PaperCommandManager.class).getCommandCompletions().registerCompletion("logplayers", context -> {
+            final java.util.Set<String> names = new java.util.LinkedHashSet<>();
+            final java.util.Set<String> seen = new java.util.HashSet<>();
+
+            Bukkit.getOnlinePlayers().forEach(player -> {
+                names.add(player.getName());
+                seen.add(player.getName().toLowerCase(java.util.Locale.ROOT));
+            });
+
+            get(LogManager.class).names().forEach(name -> {
+                if (seen.add(name)) names.add(name);
+            });
+
+            return names;
+        });
+
         Arrays.asList(
                 new DefaultCommand(),
                 new AlertsCommand(),

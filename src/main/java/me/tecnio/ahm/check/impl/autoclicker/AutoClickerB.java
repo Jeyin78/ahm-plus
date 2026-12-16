@@ -49,11 +49,8 @@ public final class AutoClickerB extends Check implements PacketCheck {
             }
         } else if (packet instanceof PacketPlayClientFlying) {
             final ConfigManager config = AntiHaxerman.get(ConfigManager.class);
-            final boolean double_ = config.isDetectDoubleClick();
-
-            // Double click detection looks at one tick, triple click detection at a few.
-            final int size = double_ ? 1 : config.getAutoClickerWindow();
-            final int needed = double_ ? 2 : 3;
+            final int size = config.getAutoClickerWindow();
+            final int needed = 3;
 
             // Mining swings the arm on its own, so those ticks are skipped.
             this.window.addLast(this.digging || this.dugThisTick ? -1 : this.clicks);

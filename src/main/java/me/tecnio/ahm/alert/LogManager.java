@@ -54,6 +54,18 @@ public final class LogManager {
         });
     }
 
+    /** Names of players that have a log, for tab completion. */
+    public java.util.List<String> names() {
+        final File[] files = this.folder.listFiles((dir, name) -> name.endsWith(".log"));
+        final java.util.List<String> names = new java.util.ArrayList<>();
+
+        if (files != null) {
+            for (final File file : files) names.add(file.getName().substring(0, file.getName().length() - 4));
+        }
+
+        return names;
+    }
+
     /** The callback runs on the log thread. */
     public void read(final String player, final Consumer<Map<String, Integer>> callback) {
         this.executor.execute(() -> {

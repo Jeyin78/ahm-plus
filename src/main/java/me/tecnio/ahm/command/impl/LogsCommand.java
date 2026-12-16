@@ -1,6 +1,7 @@
 package me.tecnio.ahm.command.impl;
 
 import co.aikar.commands.annotation.CommandAlias;
+import co.aikar.commands.annotation.CommandCompletion;
 import co.aikar.commands.annotation.CommandPermission;
 import co.aikar.commands.annotation.Description;
 import co.aikar.commands.annotation.Subcommand;
@@ -16,6 +17,7 @@ public class LogsCommand extends AntiHaxermanCommand {
     private static final String LINE = "&7&m------------------------------";
 
     @Subcommand("logs")
+    @CommandCompletion("@logplayers")
     @Description("Show the checks a player has flagged")
     @CommandPermission("ahm.logs")
     public void onLogs(final CommandSender sender, final String player) {

@@ -6,13 +6,14 @@ import ac.artemis.packet.wrapper.server.PacketPlayServerPosition;
 import me.tecnio.ahm.check.Check;
 import me.tecnio.ahm.check.api.annotations.CheckManifest;
 import me.tecnio.ahm.check.type.PacketCheck;
+import me.tecnio.ahm.check.type.TeleportSensitive;
 import me.tecnio.ahm.data.PlayerData;
 
 /**
  * Check to detect increased game tick-rate using a balance system.
  */
 @CheckManifest(name = "Timer", type = "A", description = "Uses a balance system to check for increased game tick-rate.")
-public final class TimerA extends Check implements PacketCheck {
+public final class TimerA extends Check implements PacketCheck, TeleportSensitive {
 
     private long allowance = -50L, lastFlying;
 

@@ -8,11 +8,9 @@ import me.tecnio.ahm.check.type.PositionCheck;
 import me.tecnio.ahm.data.PlayerData;
 import me.tecnio.ahm.exempt.ExemptType;
 import me.tecnio.ahm.update.PositionUpdate;
-import me.tecnio.ahm.util.world.BlockUtil;
+import me.tecnio.ahm.util.world.GroundUtil;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.block.Block;
 
 @CheckManifest(name = "GroundSpoof", type = "C", description = "Detects jumping in mid-air (AirJump).",
         threshold = 20)
@@ -38,27 +36,21 @@ public final class GroundSpoofC extends Check implements PositionCheck {
         if (AntiHaxerman.get(ConfigManager.class).isGroundSpoofCExemptPlacing()
                 && System.currentTimeMillis() - data.getActionTracker().getLastPlaceTime() < 500L) return;
 
+        final Location current = data.getPositionTracker().getLocation();
         final double speed = data.getPositionTracker().getDeltaY();
         final double last = data.getPositionTracker().getLastDeltaY();
 
         // In mid-air, vertical speed can only fall. A fresh upward push means a second jump.
-        if (speed > 0.2D && speed > last + 0.1D && isOnlyAirBelow(previous)) {
+        if (speed > 0.2D && speed > last + 0.1D && isAirAround(previous, current)) {
             this.fail("dy=%.3f last=%.3f", speed, last);
         }
     }
 
-    // Nothing to push off from within 0.6 of where the player was a tick ago.
-    private boolean isOnlyAirBelow(final Location location) {
-        for (double x = -0.5D; x <= 0.5D; x += 0.5D) {
-            for (double z = -0.5D; z <= 0.5D; z += 0.5D) {
-                for (final double y : new double[]{0.05D, -0.1D, -0.6D}) {
-                    final Block block = BlockUtil.getBlockAsync(location.clone().add(x, y, z));
-
-                    if (block == null || block.getType() != Material.AIR) return false;
-                }
-            }
-        }
-
-        return true;
+    // Nothing to push off from, at the old position or the new one. A footprint wider than
+    // the player keeps jumps from the edge of a block from flagging.
+    private boolean isAirAround(final Location previous, final Location current) {
+        return current != null
+                && GroundUtil.isAirBelow(previous, 0.8D, 0.05D, -0.1D, -0.6D)
+                && GroundUtil.isAirBelow(current, 0.8D, -0.1D, -0.6D);
     }
 }

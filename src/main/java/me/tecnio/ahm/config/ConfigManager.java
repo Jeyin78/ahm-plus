@@ -29,9 +29,9 @@ public final class ConfigManager {
     private String alertFormat, alertClickCommand, alertSound, banBroadcast;
     private int autoClickerMaxCps, violationResetMinutes;
     private double maxHorizontalSpeed, maxVerticalSpeed, maxWaterHorizontal, maxWaterVertical, maxTeleportSpeed,
-            maxReach, hitboxReach, hitboxExpand;
+            maxReach, hitboxReach, hitboxExpand, highJumpTolerance;
     private int hitboxBuffer, waterGraceF, waterBufferF, waterGraceG, waterBufferG;
-    private boolean detectDoubleClick, groundSpoofCExemptPlacing;
+    private boolean groundSpoofCExemptPlacing;
     private int autoClickerWindow;
     private String violationResetMessage;
     private List<String> alertHover;
@@ -109,9 +109,9 @@ public final class ConfigManager {
         write("checks.Hitbox.A.reach", 3.0D);
         write("checks.Hitbox.A.expand", 0.0D);
         write("checks.Hitbox.A.buffer", 2);
-        write("checks.AutoClicker.B.detect-double-click", false);
         write("checks.AutoClicker.B.window-ticks", 2);
         write("checks.GroundSpoof.C.exempt-placing", true);
+        write("checks.Flight.E.tolerance", 0.1D);
         write("checks.Interact.F.grace-ticks", 10);
         write("checks.Interact.F.buffer", 5);
         write("checks.Interact.G.grace-ticks", 10);
@@ -175,6 +175,11 @@ public final class ConfigManager {
             config.set("config-version", 4);
         }
 
+        if (config.getInt("config-version", 0) < 5) {
+            config.set("checks.AutoClicker.B.detect-double-click", null);
+            config.set("config-version", 5);
+        }
+
         plugin.saveConfig();
         plugin.reloadConfig();
     }
@@ -198,9 +203,9 @@ public final class ConfigManager {
                 : config.getString("punishment.ban-broadcast");
         this.maxHorizontalSpeed = config.getDouble("checks.Speed.C.max-speed", 1.0D);
         this.maxVerticalSpeed = config.getDouble("checks.Speed.D.max-speed", 0.6D);
+        this.highJumpTolerance = Math.max(0.0D, config.getDouble("checks.Flight.E.tolerance", 0.1D));
         this.autoClickerWindow = Math.max(1, config.getInt("checks.AutoClicker.B.window-ticks", 2));
         this.groundSpoofCExemptPlacing = config.getBoolean("checks.GroundSpoof.C.exempt-placing", true);
-        this.detectDoubleClick = config.getBoolean("checks.AutoClicker.B.detect-double-click", false);
         this.waterGraceF = config.getInt("checks.Interact.F.grace-ticks", 10);
         this.waterBufferF = config.getInt("checks.Interact.F.buffer", 5);
         this.waterGraceG = config.getInt("checks.Interact.G.grace-ticks", 10);
