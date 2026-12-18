@@ -23,6 +23,7 @@ public final class ConnectionTracker extends Tracker {
 
     private final Map<Short, Runnable> confirmationMap = new HashMap<>();
 
+    private volatile long lastTransactionSent;
     private int transactionPing, keepAlivePing;
     private short transactionId = Short.MIN_VALUE;
 
@@ -46,6 +47,7 @@ public final class ConnectionTracker extends Tracker {
             final GPacketPlayServerTransaction wrapper = ((GPacketPlayServerTransaction) packet);
 
             this.transactionMap.put(wrapper.getActionNumber(), packet.getTimestamp());
+            this.lastTransactionSent = packet.getTimestamp();
         }
 
         else if (packet instanceof PacketPlayClientKeepAlive) {

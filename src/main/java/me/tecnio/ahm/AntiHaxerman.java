@@ -21,6 +21,7 @@ import java.io.IOException;
 import me.tecnio.ahm.command.impl.InfoCommand;
 import me.tecnio.ahm.config.ConfigManager;
 import me.tecnio.ahm.data.PlayerData;
+import me.tecnio.ahm.data.tracker.impl.ConnectionTracker;
 import me.tecnio.ahm.data.PlayerDataManager;
 import me.tecnio.ahm.util.string.ChatUtil;
 import me.tecnio.ahm.gui.ChecksGui;
@@ -80,6 +81,7 @@ public enum AntiHaxerman {
         registerPacketAPI();
         registerCommands();
         scheduleViolationReset();
+        scheduleTransactionTimeout();
     }
 
     public void end() {
@@ -104,6 +106,31 @@ public enum AntiHaxerman {
         if (this.violationResetTask != null) this.violationResetTask.cancel();
         this.violationResetTask = null;
         scheduleViolationReset();
+    }
+
+    // Kicks players who stopped answering transactions. Runs every second.
+    private void scheduleTransactionTimeout() {
+        Bukkit.getScheduler().runTaskTimer(this.plugin, () -> {
+            final ConfigManager config = get(ConfigManager.class);
+            final long timeout = config.getTransactionTimeoutSeconds() * 1000L;
+
+            if (timeout <= 0) return;
+
+            final long now = System.currentTimeMillis();
+
+            Bukkit.getOnlinePlayers().forEach(player -> {
+                final PlayerData data = get(PlayerDataManager.class).get(player.getUniqueId());
+                if (data == null) return;
+
+                final ConnectionTracker connection = data.getConnectionTracker();
+
+                // A transaction is waiting for an answer, and none has come back for too long.
+                if (connection.getLastTransactionSent() > connection.getLastTransaction()
+                        && now - connection.getLastTransaction() > timeout) {
+                    player.kickPlayer(ChatUtil.translate(config.getTransactionTimeoutMessage()));
+                }
+            });
+        }, 20L, 20L);
     }
 
     // Bukkit cancels the task when the plugin is disabled.

@@ -61,7 +61,7 @@ public final class FlightE extends Check implements PositionCheck {
         final double height = y - this.groundY;
 
         if (height > max) {
-            if (buffer.increase() > 2) {
+            if (buffer.increase() > 3) {
                 this.fail("Height: %.3f Max: %.3f", height, max);
                 buffer.reset();
 

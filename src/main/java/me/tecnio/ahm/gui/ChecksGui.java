@@ -67,9 +67,8 @@ public final class ChecksGui implements Listener {
         for (final Class<?> check : AntiHaxerman.get(CheckManager.class).getChecks()) {
             final CheckManifest info = check.getAnnotation(CheckManifest.class);
 
-            // Hitbox and Fakelag are shown together as reach checks, under their own config names.
-            final String category = info.name().equals("Hitbox") || info.name().equals("Fakelag")
-                    ? "Reach" : info.name();
+            // Hitbox checks are shown as reach checks, under their own config names.
+            final String category = info.name().equals("Hitbox") ? "Reach" : info.name();
 
             categories.computeIfAbsent(category, name -> new ArrayList<>()).add(info);
         }

@@ -18,7 +18,8 @@ public final class BedAuraB extends Check implements BreakCheck {
 
     // Points on a bed's top: the middle and four corners pulled in from the edges.
     private static final double[][] POINTS = {
-            {0.5D, 0.5D}, {0.15D, 0.15D}, {0.85D, 0.15D}, {0.15D, 0.85D}, {0.85D, 0.85D}
+            {0.5D, 0.5D}, {0.15D, 0.15D}, {0.85D, 0.15D}, {0.15D, 0.85D}, {0.85D, 0.85D},
+            {0.5D, 0.15D}, {0.5D, 0.85D}, {0.15D, 0.5D}, {0.85D, 0.5D}
     };
 
     public BedAuraB(final PlayerData data) {
@@ -46,7 +47,9 @@ public final class BedAuraB extends Check implements BreakCheck {
         for (final double[] point : POINTS) {
             final Vector target = new Vector(half.getX() + point[0], half.getY() + 0.5D, half.getZ() + point[1]);
 
-            if (RayUtil.isClear(half.getWorld(), eye, target)) return true;
+            // Blocks right next to the bed are ignored, so grazing a corner at a sharp angle
+            // does not count. A bed boxed in completely is BedAura A's job.
+            if (RayUtil.isClear(half.getWorld(), eye, target, 1.0D)) return true;
         }
 
         return false;

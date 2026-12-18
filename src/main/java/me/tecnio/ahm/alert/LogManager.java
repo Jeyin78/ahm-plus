@@ -32,19 +32,29 @@ public final class LogManager {
     }
 
     public void record(final String player, final String check) {
+        update(player, log -> {
+            // Removing first moves the check to the end of the list.
+            final Integer count = log.entries.remove(check);
+            log.entries.put(check, count == null ? 1 : count + 1);
+        });
+    }
+
+    public void recordPunishment(final String player) {
+        update(player, log -> log.punishments++);
+    }
+
+    private void update(final String player, final Consumer<Log> change) {
         if (!NAME.matcher(player).matches()) return;
 
         this.executor.execute(() -> {
             try {
                 final File file = file(player);
-                final Map<String, Integer> entries = load(file);
+                final Log log = load(file);
 
-                // Removing first moves the check to the end of the list.
-                final Integer count = entries.remove(check);
-                entries.put(check, count == null ? 1 : count + 1);
+                change.accept(log);
 
-                final StringBuilder text = new StringBuilder();
-                entries.forEach((name, total) -> text.append(name).append(' ').append(total).append('\n'));
+                final StringBuilder text = new StringBuilder("#punishments ").append(log.punishments).append('\n');
+                log.entries.forEach((name, total) -> text.append(name).append(' ').append(total).append('\n'));
 
                 Files.createDirectories(this.folder.toPath());
                 Files.write(file.toPath(), text.toString().getBytes(StandardCharsets.UTF_8));
@@ -67,10 +77,10 @@ public final class LogManager {
     }
 
     /** The callback runs on the log thread. */
-    public void read(final String player, final Consumer<Map<String, Integer>> callback) {
+    public void read(final String player, final Consumer<Log> callback) {
         this.executor.execute(() -> {
             try {
-                callback.accept(NAME.matcher(player).matches() ? load(file(player)) : new LinkedHashMap<>());
+                callback.accept(NAME.matcher(player).matches() ? load(file(player)) : new Log());
             } catch (final IOException | RuntimeException e) {
                 this.logger.warning("Could not read the log of " + player + ": " + e.getMessage());
             }
@@ -108,16 +118,25 @@ public final class LogManager {
         return new File(this.folder, player.toLowerCase(java.util.Locale.ROOT) + ".log");
     }
 
-    private Map<String, Integer> load(final File file) throws IOException {
-        final Map<String, Integer> entries = new LinkedHashMap<>();
-        if (!file.exists()) return entries;
+    private Log load(final File file) throws IOException {
+        final Log log = new Log();
+        if (!file.exists()) return log;
 
         for (final String line : Files.readAllLines(file.toPath(), StandardCharsets.UTF_8)) {
             final String[] parts = line.trim().split(" ");
+            if (parts.length != 2) continue;
 
-            if (parts.length == 2) entries.put(parts[0], Integer.parseInt(parts[1]));
+            if (parts[0].equals("#punishments")) log.punishments = Integer.parseInt(parts[1]);
+            else log.entries.put(parts[0], Integer.parseInt(parts[1]));
         }
 
-        return entries;
+        return log;
+    }
+
+    /** One player's log. Entries run from the least to the most recently flagged check. */
+    public static final class Log {
+
+        public final Map<String, Integer> entries = new LinkedHashMap<>();
+        public int punishments;
     }
 }

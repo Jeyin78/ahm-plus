@@ -17,10 +17,15 @@ public final class RayUtil {
 
     /** Walks from one point to the other. Only full opaque cubes block the way, to stay lenient. */
     public static boolean isClear(final World world, final Vector from, final Vector to) {
+        return isClear(world, from, to, 0.0D);
+    }
+
+    /** Same, but blocks within {@code endMargin} of the target are ignored. */
+    public static boolean isClear(final World world, final Vector from, final Vector to, final double endMargin) {
         final Vector step = to.clone().subtract(from);
         final double length = step.length();
 
-        final int steps = (int) (length / STEP);
+        final int steps = (int) ((length - endMargin) / STEP);
         step.multiply(STEP / Math.max(length, STEP));
 
         final Vector point = from.clone();

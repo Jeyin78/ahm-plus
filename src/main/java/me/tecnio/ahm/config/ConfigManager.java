@@ -32,7 +32,8 @@ public final class ConfigManager {
             maxReach, hitboxReach, hitboxExpand, highJumpTolerance;
     private int hitboxBuffer, waterGraceF, waterBufferF, waterGraceG, waterBufferG;
     private boolean groundSpoofCExemptPlacing;
-    private int autoClickerWindow, teleportExemptMs, fastPlaceInterval, fastPlaceSamples;
+    private int autoClickerWindow, teleportExemptMs, transactionTimeoutSeconds;
+    private String transactionTimeoutMessage;
     private String violationResetMessage;
     private List<String> alertHover;
 
@@ -47,10 +48,19 @@ public final class ConfigManager {
         // Carries the settings of the old Reach A section over to its new name.
         final ConfigurationSection oldReach = config.getConfigurationSection("checks.Reach.A");
 
-        if (oldReach != null && !config.contains("checks.Fakelag.A")) {
-            oldReach.getValues(false).forEach((key, value) -> config.set("checks.Fakelag.A." + key, value));
+        if (oldReach != null && !config.contains("checks.Hitbox.B")) {
+            oldReach.getValues(false).forEach((key, value) -> config.set("checks.Hitbox.B." + key, value));
             config.set("checks.Reach", null);
         }
+
+        // FakelagA became HitboxB.
+        final ConfigurationSection oldFakelag = config.getConfigurationSection("checks.Fakelag.A");
+
+        if (oldFakelag != null && !config.contains("checks.Hitbox.B")) {
+            oldFakelag.getValues(false).forEach((key, value) -> config.set("checks.Hitbox.B." + key, value));
+        }
+
+        config.set("checks.Fakelag", null);
 
         for (final Class<?> check : checks) {
             final CheckManifest info = check.getAnnotation(CheckManifest.class);
@@ -77,7 +87,7 @@ public final class ConfigManager {
             final String banning = header + ".punish";
             final String maxVl = header + ".max-vl";
 
-            final boolean disabled = Arrays.asList("Velocity.C", "Aura.B")
+            final boolean disabled = Arrays.asList("Velocity.C", "Aura.B", "AutoClicker.B")
                     .contains(name + "." + type);
             write(enabled, !disabled);
             write(banning, true);
@@ -89,7 +99,7 @@ public final class ConfigManager {
             write(commands, Collections.singletonList("ban %player% Cheating"));
         }
 
-        write("checks.AutoClicker.A.max-cps", 20);
+        write("checks.AutoClicker.A.max-cps", 25);
 
         write("alerts.format", "&7[&4AHM&7] &c%player% &7failed &c%check% &7(&cType %type%&7) &cx%vl%%dev%");
         write("alerts.hover", Arrays.asList(
@@ -105,16 +115,16 @@ public final class ConfigManager {
         write("violations.reset-message", "&7[&4AHM&7] &7All violation levels have been reset.");
         write("checks.Interact.F.max-speed", 0.16D);
         write("checks.Interact.G.max-speed", 0.18D);
-        write("checks.Fakelag.A.max-distance", 5.0D);
+        write("checks.Hitbox.B.max-distance", 5.0D);
         write("checks.Hitbox.A.reach", 3.0D);
         write("checks.Hitbox.A.expand", 0.0D);
         write("checks.Hitbox.A.buffer", 2);
         write("checks.AutoClicker.B.window-ticks", 2);
         write("checks.GroundSpoof.C.exempt-placing", true);
-        write("checks.Flight.E.tolerance", 0.1D);
+        write("checks.Flight.E.tolerance", 0.3D);
+        write("transaction-timeout.seconds", 30);
+        write("transaction-timeout.message", "&cTimed out.");
         write("teleport-exempt-ms", 1000);
-        write("checks.AutoClicker.C.min-interval-ticks", 4);
-        write("checks.AutoClicker.C.samples", 6);
         write("checks.Interact.F.grace-ticks", 10);
         write("checks.Interact.F.buffer", 5);
         write("checks.Interact.G.grace-ticks", 10);
@@ -190,6 +200,18 @@ public final class ConfigManager {
             config.set("config-version", 6);
         }
 
+        if (config.getInt("config-version", 0) < 7) {
+            config.set("checks.AutoClicker.A.max-cps", 25);
+            config.set("checks.AutoClicker.B.enabled", false);
+            config.set("checks.AutoClicker.C", null);
+
+            if (config.getDouble("checks.Flight.E.tolerance", 0.1D) <= 0.1D) {
+                config.set("checks.Flight.E.tolerance", 0.3D);
+            }
+
+            config.set("config-version", 7);
+        }
+
         plugin.saveConfig();
         plugin.reloadConfig();
     }
@@ -203,7 +225,7 @@ public final class ConfigManager {
 
         plugin.saveDefaultConfig();
 
-        this.autoClickerMaxCps = config.getInt("checks.AutoClicker.A.max-cps", 20);
+        this.autoClickerMaxCps = config.getInt("checks.AutoClicker.A.max-cps", 25);
         this.alertFormat = config.getString("alerts.format");
         this.alertHover = config.getStringList("alerts.hover");
         this.alertClickCommand = config.getString("alerts.click-command");
@@ -214,16 +236,16 @@ public final class ConfigManager {
         this.maxHorizontalSpeed = config.getDouble("checks.Speed.C.max-speed", 1.0D);
         this.maxVerticalSpeed = config.getDouble("checks.Speed.D.max-speed", 0.6D);
         this.teleportExemptMs = Math.max(0, config.getInt("teleport-exempt-ms", 1000));
-        this.fastPlaceInterval = Math.max(1, config.getInt("checks.AutoClicker.C.min-interval-ticks", 4));
-        this.fastPlaceSamples = Math.max(3, config.getInt("checks.AutoClicker.C.samples", 6));
-        this.highJumpTolerance = Math.max(0.0D, config.getDouble("checks.Flight.E.tolerance", 0.1D));
+        this.highJumpTolerance = Math.max(0.0D, config.getDouble("checks.Flight.E.tolerance", 0.3D));
+        this.transactionTimeoutSeconds = Math.max(0, config.getInt("transaction-timeout.seconds", 30));
+        this.transactionTimeoutMessage = config.getString("transaction-timeout.message");
         this.autoClickerWindow = Math.max(1, config.getInt("checks.AutoClicker.B.window-ticks", 2));
         this.groundSpoofCExemptPlacing = config.getBoolean("checks.GroundSpoof.C.exempt-placing", true);
         this.waterGraceF = config.getInt("checks.Interact.F.grace-ticks", 10);
         this.waterBufferF = config.getInt("checks.Interact.F.buffer", 5);
         this.waterGraceG = config.getInt("checks.Interact.G.grace-ticks", 10);
         this.waterBufferG = config.getInt("checks.Interact.G.buffer", 2);
-        this.maxReach = config.getDouble("checks.Fakelag.A.max-distance", 5.0D);
+        this.maxReach = config.getDouble("checks.Hitbox.B.max-distance", 5.0D);
         this.hitboxReach = config.getDouble("checks.Hitbox.A.reach", 3.0D);
         // Shrinking much further than this would leave no hitbox at all.
         this.hitboxExpand = Math.max(-0.3D, config.getDouble("checks.Hitbox.A.expand", 0.0D));

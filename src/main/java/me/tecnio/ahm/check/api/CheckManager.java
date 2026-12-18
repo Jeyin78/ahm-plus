@@ -11,7 +11,6 @@ import me.tecnio.ahm.check.impl.aura.AuraC;
 import me.tecnio.ahm.check.impl.aura.AuraD;
 import me.tecnio.ahm.check.impl.autoclicker.AutoClickerA;
 import me.tecnio.ahm.check.impl.autoclicker.AutoClickerB;
-import me.tecnio.ahm.check.impl.autoclicker.AutoClickerC;
 import me.tecnio.ahm.check.impl.bedaura.BedAuraA;
 import me.tecnio.ahm.check.impl.bedaura.BedAuraB;
 import me.tecnio.ahm.check.impl.fastbreak.FastBreakA;
@@ -24,6 +23,7 @@ import me.tecnio.ahm.check.impl.groundspoof.GroundSpoofA;
 import me.tecnio.ahm.check.impl.groundspoof.GroundSpoofB;
 import me.tecnio.ahm.check.impl.groundspoof.GroundSpoofC;
 import me.tecnio.ahm.check.impl.hitbox.HitboxA;
+import me.tecnio.ahm.check.impl.hitbox.HitboxB;
 import me.tecnio.ahm.check.impl.interact.InteractA;
 import me.tecnio.ahm.check.impl.interact.InteractB;
 import me.tecnio.ahm.check.impl.interact.InteractC;
@@ -32,7 +32,6 @@ import me.tecnio.ahm.check.impl.interact.InteractE;
 import me.tecnio.ahm.check.impl.interact.InteractF;
 import me.tecnio.ahm.check.impl.interact.InteractG;
 import me.tecnio.ahm.check.impl.protocol.*;
-import me.tecnio.ahm.check.impl.fakelag.FakelagA;
 import me.tecnio.ahm.check.impl.scaffold.ScaffoldA;
 import me.tecnio.ahm.check.impl.scaffold.ScaffoldB;
 import me.tecnio.ahm.check.impl.scaffold.ScaffoldC;
@@ -71,7 +70,6 @@ public final class CheckManager {
 
         this.checks.add(AutoClickerA.class);
         this.checks.add(AutoClickerB.class);
-        this.checks.add(AutoClickerC.class);
 
         this.checks.add(BedAuraA.class);
         this.checks.add(BedAuraB.class);
@@ -89,6 +87,7 @@ public final class CheckManager {
         this.checks.add(GroundSpoofC.class);
 
         this.checks.add(HitboxA.class);
+        this.checks.add(HitboxB.class);
 
         this.checks.add(InteractA.class);
         this.checks.add(InteractB.class);
@@ -110,7 +109,6 @@ public final class CheckManager {
         this.checks.add(ProtocolG.class);
         this.checks.add(ProtocolH.class);
 
-        this.checks.add(FakelagA.class);
 
         this.checks.add(ScaffoldA.class);
         this.checks.add(ScaffoldB.class);

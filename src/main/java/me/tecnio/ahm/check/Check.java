@@ -121,6 +121,8 @@ public abstract class Check {
 
         if (++this.violations >= this.getMaxVl()) {
            alertManager.handlePunishment(this);
+
+            AntiHaxerman.get(LogManager.class).recordPunishment(data.getPlayer().getName());
         }
     }
 
