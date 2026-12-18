@@ -28,7 +28,7 @@ repositories {
 dependencies {
     // Only the Bukkit API. Server internals are reached by reflection where needed.
     compileOnly("org.spigotmc:spigot-api:1.8.8-R0.1-SNAPSHOT")
-
+    compileOnly("com.google.code.findbugs:jsr305:3.0.2")
     implementation("com.github.artemisac.artemis-packet-api:api:2.0.0-beta-3")
     implementation("com.github.artemisac.artemis-packet-api:spigot:2.0.0-beta-3")
     implementation("co.aikar:acf-paper:0.5.1-SNAPSHOT")
