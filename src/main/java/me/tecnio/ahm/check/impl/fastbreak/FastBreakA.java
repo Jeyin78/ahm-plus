@@ -7,12 +7,12 @@ import me.tecnio.ahm.check.Check;
 import me.tecnio.ahm.check.api.annotations.CheckManifest;
 import me.tecnio.ahm.check.type.PacketCheck;
 import me.tecnio.ahm.data.PlayerData;
-import net.minecraft.server.v1_8_R3.BlockPosition;
-import net.minecraft.server.v1_8_R3.World;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
-import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
-import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
+import org.bukkit.Bukkit;
+
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Method;
 
 @CheckManifest(name = "FastBreak", type = "A", description = "Detects breaking blocks too quickly.",
         threshold = 10, maxBuffer = 3)
@@ -20,6 +20,39 @@ public final class FastBreakA extends Check implements PacketCheck {
 
     // Share of the normal break progress a player must reach.
     private static final double REQUIRED = 0.85D;
+
+    // The server's own break speed formula, reached by reflection so the plugin needs no server jar.
+    private static final boolean AVAILABLE;
+    private static Method GET_WORLD_HANDLE, GET_PLAYER_HANDLE, GET_TYPE, GET_BLOCK, GET_DAMAGE;
+    private static Constructor<?> POSITION;
+
+    static {
+        boolean available;
+
+        try {
+            final String version = Bukkit.getServer().getClass().getPackage().getName().split("\\.")[3];
+            final String craft = "org.bukkit.craftbukkit." + version + ".";
+            final String nms = "net.minecraft.server." + version + ".";
+
+            final Class<?> position = Class.forName(nms + "BlockPosition");
+            final Class<?> world = Class.forName(nms + "World");
+
+            GET_WORLD_HANDLE = Class.forName(craft + "CraftWorld").getMethod("getHandle");
+            GET_PLAYER_HANDLE = Class.forName(craft + "entity.CraftPlayer").getMethod("getHandle");
+            POSITION = position.getConstructor(int.class, int.class, int.class);
+            GET_TYPE = world.getMethod("getType", position);
+            GET_BLOCK = Class.forName(nms + "IBlockData").getMethod("getBlock");
+            GET_DAMAGE = Class.forName(nms + "Block")
+                    .getMethod("getDamage", Class.forName(nms + "EntityHuman"), world, position);
+
+            available = true;
+        } catch (final ReflectiveOperationException | RuntimeException e) {
+            // Another server version: the check stays quiet instead of failing.
+            available = false;
+        }
+
+        AVAILABLE = available;
+    }
 
     private Location target;
     private double maxDamage;
@@ -91,11 +124,17 @@ public final class FastBreakA extends Check implements PacketCheck {
         final int x = location.getBlockX(), y = location.getBlockY(), z = location.getBlockZ();
         if (!data.getPlayer().getWorld().isChunkLoaded(x >> 4, z >> 4)) return 0.0D;
 
-        final World world = ((CraftWorld) data.getPlayer().getWorld()).getHandle();
-        final BlockPosition position = new BlockPosition(x, y, z);
+        if (!AVAILABLE) return 0.0D;
 
-        return world.getType(position).getBlock()
-                .getDamage(((CraftPlayer) data.getPlayer()).getHandle(), world, position);
+        try {
+            final Object world = GET_WORLD_HANDLE.invoke(data.getPlayer().getWorld());
+            final Object position = POSITION.newInstance(x, y, z);
+            final Object block = GET_BLOCK.invoke(GET_TYPE.invoke(world, position));
+
+            return (float) GET_DAMAGE.invoke(block, GET_PLAYER_HANDLE.invoke(data.getPlayer()), world, position);
+        } catch (final ReflectiveOperationException e) {
+            return 0.0D;
+        }
     }
 
     private boolean isSameBlock(final Location first, final Location second) {

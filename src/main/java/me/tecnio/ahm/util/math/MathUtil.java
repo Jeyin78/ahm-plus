@@ -3,7 +3,6 @@ package me.tecnio.ahm.util.math;
 import com.google.common.collect.Lists;
 import lombok.experimental.UtilityClass;
 import me.tecnio.ahm.util.type.Pair;
-import net.minecraft.server.v1_8_R3.Tuple;
 
 import java.util.*;
 
@@ -152,11 +151,10 @@ public class MathUtil {
         });
 
         //Calculating the largest value to the key, which would be the mode.
-        return repeated.keySet().stream()
-                .map(key -> new Tuple<>(key, repeated.get(key))) //We map it into a Tuple for easier sorting.
-                .max(Comparator.comparing(Tuple::b, Comparator.naturalOrder()))
+        return repeated.entrySet().stream()
+                .max(Map.Entry.comparingByValue())
                 .orElseThrow(NullPointerException::new)
-                .a();
+                .getKey();
     }
 
     public float distanceBetweenAngles(final float alpha, final float beta) {

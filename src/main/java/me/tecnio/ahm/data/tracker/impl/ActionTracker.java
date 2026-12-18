@@ -11,7 +11,8 @@ import lombok.Getter;
 import me.tecnio.ahm.data.PlayerData;
 import me.tecnio.ahm.data.tracker.Tracker;
 import me.tecnio.ahm.util.player.TickTimer;
-import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 import org.bukkit.entity.Entity;
 
 @Getter
@@ -63,13 +64,14 @@ public final class ActionTracker extends Tracker {
                 this.attackTimer.reset();
                 ++this.hits;
 
-                final net.minecraft.server.v1_8_R3.Entity target = ((CraftWorld) data.getPlayer().getWorld())
-                        .getHandle().a(wrapper.getEntityId());
+                // Only players are looked up. The checks that use the target only handle players.
+                this.target = null;
 
-                if (target != null) {
-                    this.target = target.getBukkitEntity();
-                } else {
-                    this.target = null;
+                for (final Player player : Bukkit.getOnlinePlayers()) {
+                    if (player.getEntityId() == wrapper.getEntityId()) {
+                        this.target = player;
+                        break;
+                    }
                 }
             }
         } else if (packet instanceof GPacketPlayClientBlockPlace) {
