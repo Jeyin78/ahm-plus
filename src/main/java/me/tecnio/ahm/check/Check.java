@@ -79,6 +79,24 @@ public abstract class Check {
         return this.name + "." + this.type;
     }
 
+    // Timer, Velocity and Scaffold are deliberately not included.
+    private boolean isMovement() {
+        switch (this.name) {
+            case "Flight":
+            case "Speed":
+            case "GroundSpoof":
+            case "NoSlow":
+                return true;
+
+            case "Interact":
+                // D is walking with a window open, E to G are on and in water.
+                return this.type.compareTo("D") >= 0 && this.type.compareTo("G") <= 0;
+
+            default:
+                return false;
+        }
+    }
+
     public final boolean isEnabled() {
         return AntiHaxerman.get(ConfigManager.class).isEnabled(this.name + "." + this.type);
     }
@@ -88,9 +106,10 @@ public abstract class Check {
     }
 
     protected final void fail(final String debug) {
-        // Ignore flags for one second around a teleport.
-        if (!(this instanceof TeleportSensitive)
-                && System.currentTimeMillis() - data.getPositionTracker().getLastTeleportTime() < 1000L) return;
+        // Movement checks ignore flags for a while after a teleport.
+        if (isMovement() && !(this instanceof TeleportSensitive)
+                && System.currentTimeMillis() - data.getPositionTracker().getLastTeleportTime()
+                < AntiHaxerman.get(ConfigManager.class).getTeleportExemptMs()) return;
 
         final AlertManager alertManager = AntiHaxerman.get(AlertManager.class);
 

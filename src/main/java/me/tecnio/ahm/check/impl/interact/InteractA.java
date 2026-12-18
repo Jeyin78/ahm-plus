@@ -9,7 +9,8 @@ import me.tecnio.ahm.check.api.annotations.CheckManifest;
 import me.tecnio.ahm.check.type.PacketCheck;
 import me.tecnio.ahm.data.PlayerData;
 
-@CheckManifest(name = "Interact", type = "A", description = "Checks for hitting whilst placing.")
+@CheckManifest(name = "Interact", type = "A", description = "Checks for hitting whilst placing.",
+        threshold = 5)
 public final class InteractA extends Check implements PacketCheck {
 
     public InteractA(final PlayerData data) {

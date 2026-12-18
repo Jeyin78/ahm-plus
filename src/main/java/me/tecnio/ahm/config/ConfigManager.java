@@ -32,7 +32,7 @@ public final class ConfigManager {
             maxReach, hitboxReach, hitboxExpand, highJumpTolerance;
     private int hitboxBuffer, waterGraceF, waterBufferF, waterGraceG, waterBufferG;
     private boolean groundSpoofCExemptPlacing;
-    private int autoClickerWindow;
+    private int autoClickerWindow, teleportExemptMs, fastPlaceInterval, fastPlaceSamples;
     private String violationResetMessage;
     private List<String> alertHover;
 
@@ -77,7 +77,7 @@ public final class ConfigManager {
             final String banning = header + ".punish";
             final String maxVl = header + ".max-vl";
 
-            final boolean disabled = Arrays.asList("Velocity.C", "Aura.B", "GroundSpoof.A", "Interact.F")
+            final boolean disabled = Arrays.asList("Velocity.C", "Aura.B")
                     .contains(name + "." + type);
             write(enabled, !disabled);
             write(banning, true);
@@ -112,6 +112,9 @@ public final class ConfigManager {
         write("checks.AutoClicker.B.window-ticks", 2);
         write("checks.GroundSpoof.C.exempt-placing", true);
         write("checks.Flight.E.tolerance", 0.1D);
+        write("teleport-exempt-ms", 1000);
+        write("checks.AutoClicker.C.min-interval-ticks", 4);
+        write("checks.AutoClicker.C.samples", 6);
         write("checks.Interact.F.grace-ticks", 10);
         write("checks.Interact.F.buffer", 5);
         write("checks.Interact.G.grace-ticks", 10);
@@ -180,6 +183,13 @@ public final class ConfigManager {
             config.set("config-version", 5);
         }
 
+        if (config.getInt("config-version", 0) < 6) {
+            config.set("checks.GroundSpoof.A.enabled", true);
+            config.set("checks.Interact.F.enabled", true);
+            config.set("checks.Interact.A.max-vl", 5);
+            config.set("config-version", 6);
+        }
+
         plugin.saveConfig();
         plugin.reloadConfig();
     }
@@ -203,6 +213,9 @@ public final class ConfigManager {
                 : config.getString("punishment.ban-broadcast");
         this.maxHorizontalSpeed = config.getDouble("checks.Speed.C.max-speed", 1.0D);
         this.maxVerticalSpeed = config.getDouble("checks.Speed.D.max-speed", 0.6D);
+        this.teleportExemptMs = Math.max(0, config.getInt("teleport-exempt-ms", 1000));
+        this.fastPlaceInterval = Math.max(1, config.getInt("checks.AutoClicker.C.min-interval-ticks", 4));
+        this.fastPlaceSamples = Math.max(3, config.getInt("checks.AutoClicker.C.samples", 6));
         this.highJumpTolerance = Math.max(0.0D, config.getDouble("checks.Flight.E.tolerance", 0.1D));
         this.autoClickerWindow = Math.max(1, config.getInt("checks.AutoClicker.B.window-ticks", 2));
         this.groundSpoofCExemptPlacing = config.getBoolean("checks.GroundSpoof.C.exempt-placing", true);

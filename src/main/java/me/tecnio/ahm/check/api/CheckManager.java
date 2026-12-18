@@ -11,7 +11,9 @@ import me.tecnio.ahm.check.impl.aura.AuraC;
 import me.tecnio.ahm.check.impl.aura.AuraD;
 import me.tecnio.ahm.check.impl.autoclicker.AutoClickerA;
 import me.tecnio.ahm.check.impl.autoclicker.AutoClickerB;
+import me.tecnio.ahm.check.impl.autoclicker.AutoClickerC;
 import me.tecnio.ahm.check.impl.bedaura.BedAuraA;
+import me.tecnio.ahm.check.impl.bedaura.BedAuraB;
 import me.tecnio.ahm.check.impl.fastbreak.FastBreakA;
 import me.tecnio.ahm.check.impl.flight.FlightA;
 import me.tecnio.ahm.check.impl.flight.FlightB;
@@ -69,8 +71,10 @@ public final class CheckManager {
 
         this.checks.add(AutoClickerA.class);
         this.checks.add(AutoClickerB.class);
+        this.checks.add(AutoClickerC.class);
 
         this.checks.add(BedAuraA.class);
+        this.checks.add(BedAuraB.class);
 
         this.checks.add(FastBreakA.class);
 
