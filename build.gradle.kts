@@ -22,11 +22,12 @@ repositories {
 
     maven("https://jitpack.io")
     maven("https://repo.aikar.co/content/groups/aikar/")
-    maven("https://nexus.funkemunky.cc/content/repositories/releases/")
+    maven("https://hub.spigotmc.org/nexus/content/groups/public/")
 }
 
 dependencies {
-    compileOnly("org.github.spigot:1.8.8:1.8.8")
+    // Only the Bukkit API. Server internals are reached by reflection where needed.
+    compileOnly("org.spigotmc:spigot-api:1.8.8-R0.1-SNAPSHOT")
 
     implementation("com.github.artemisac.artemis-packet-api:api:2.0.0-beta-3")
     implementation("com.github.artemisac.artemis-packet-api:spigot:2.0.0-beta-3")
