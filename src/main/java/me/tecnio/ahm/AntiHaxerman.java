@@ -12,6 +12,8 @@ import me.tecnio.ahm.command.impl.DefaultCommand;
 import me.tecnio.ahm.command.impl.GuiCommand;
 import me.tecnio.ahm.command.impl.ReloadCommand;
 import me.tecnio.ahm.command.impl.LogsCommand;
+import me.tecnio.ahm.command.impl.SetVlCommand;
+import me.tecnio.ahm.check.api.annotations.CheckManifest;
 import me.tecnio.ahm.alert.LogManager;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -217,6 +219,17 @@ public enum AntiHaxerman {
             return names;
         });
 
+        get(PaperCommandManager.class).getCommandCompletions().registerCompletion("checks", context -> {
+            final java.util.List<String> names = new java.util.ArrayList<>();
+
+            get(CheckManager.class).getChecks().forEach(type -> {
+                final CheckManifest info = type.getAnnotation(CheckManifest.class);
+                names.add(info.name() + info.type());
+            });
+
+            return names;
+        });
+
         Arrays.asList(
                 new DefaultCommand(),
                 new AlertsCommand(),
@@ -224,7 +237,8 @@ public enum AntiHaxerman {
                 new ChecksCommand(),
                 new GuiCommand(),
                 new ReloadCommand(),
-                new LogsCommand()
+                new LogsCommand(),
+                new SetVlCommand()
         ).forEach(ahmCommand -> {
             get(PaperCommandManager.class).registerCommand(ahmCommand);
         });

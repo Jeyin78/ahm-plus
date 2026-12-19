@@ -280,6 +280,19 @@ public final class ConfigManager {
         }
     }
 
+    public int getMaxVl(final String checkId) {
+        return this.maxViolationsMap.getOrDefault(checkId, 20);
+    }
+
+    public void setMaxVl(final String checkId, final int maxVl) {
+        final JavaPlugin plugin = AntiHaxerman.get().getPlugin();
+
+        this.maxViolationsMap.put(checkId, maxVl);
+
+        plugin.getConfig().set("checks." + checkId + ".max-vl", maxVl);
+        plugin.saveConfig();
+    }
+
     public boolean isEnabled(final String checkId) {
         return this.enabledMap.getOrDefault(checkId, true);
     }

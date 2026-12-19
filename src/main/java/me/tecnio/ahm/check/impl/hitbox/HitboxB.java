@@ -6,6 +6,7 @@ import me.tecnio.ahm.check.api.annotations.CheckManifest;
 import me.tecnio.ahm.check.type.AttackCheck;
 import me.tecnio.ahm.config.ConfigManager;
 import me.tecnio.ahm.data.PlayerData;
+import me.tecnio.ahm.data.PlayerDataManager;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
@@ -26,8 +27,15 @@ public final class HitboxB extends Check implements AttackCheck {
         // Only players: large mobs have hitboxes this simple measurement does not fit.
         if (!(target instanceof Player) || player.getGameMode() == GameMode.CREATIVE) return;
 
-        // Health is in half hearts, so 4 is two hearts. Checked before this hit's damage applies.
-        if (((Player) target).getHealth() < 4.0D) return;
+        // Neither the attacker nor the target may have teleported recently.
+        final long window = AntiHaxerman.get(ConfigManager.class).getTeleportExemptMs();
+        final long now = System.currentTimeMillis();
+
+        if (now - data.getPositionTracker().getLastTeleportTime() < window) return;
+
+        final PlayerData victim = AntiHaxerman.get(PlayerDataManager.class).get(target.getUniqueId());
+
+        if (victim != null && now - victim.getPositionTracker().getLastTeleportTime() < window) return;
 
         final Location eye = player.getEyeLocation();
         final Location feet = target.getLocation();

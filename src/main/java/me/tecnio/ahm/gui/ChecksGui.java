@@ -135,7 +135,13 @@ public final class ChecksGui implements Listener {
             final ConfigManager config = AntiHaxerman.get(ConfigManager.class);
             final String id = id(menu.checks.get(index));
 
-            config.setEnabled(id, !config.isEnabled(id));
+            if (event.isRightClick()) {
+                // Right click raises the VL a check punishes at, shift right click lowers it.
+                config.setMaxVl(id, Math.max(1, config.getMaxVl(id) + (event.isShiftClick() ? -1 : 1)));
+            } else {
+                config.setEnabled(id, !config.isEnabled(id));
+            }
+
             renderCategory(menu);
         }
     }
@@ -176,7 +182,10 @@ public final class ChecksGui implements Listener {
                     (enabled ? "&a" : "&c") + info.name() + " (" + info.type() + ")",
                     "&7" + info.description(),
                     enabled ? "&aEnabled" : "&cDisabled",
-                    "&8Click to toggle"));
+                    "&7Max VL: &f" + AntiHaxerman.get(ConfigManager.class).getMaxVl(id(info)),
+                    "&8Left click: toggle",
+                    "&8Right click: +1 max VL",
+                    "&8Shift right click: -1 max VL"));
         }
 
         menu.inventory.setItem(BACK_SLOT, item(Material.ARROW, 0, "&eBack"));
