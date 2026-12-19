@@ -33,7 +33,8 @@ public final class ConfigManager {
     private int hitboxBuffer, waterGraceF, waterBufferF, waterGraceG, waterBufferG;
     private boolean groundSpoofCExemptPlacing;
     private int autoClickerWindow, teleportExemptMs, transactionTimeoutSeconds;
-    private String transactionTimeoutMessage;
+    private String transactionTimeoutMessage, pingMessage;
+    private int maxPing, maxPingSeconds, sprintGraceTicks;
     private String violationResetMessage;
     private List<String> alertHover;
 
@@ -87,7 +88,7 @@ public final class ConfigManager {
             final String banning = header + ".punish";
             final String maxVl = header + ".max-vl";
 
-            final boolean disabled = Arrays.asList("Velocity.C", "Aura.B", "AutoClicker.B")
+            final boolean disabled = Arrays.asList("Velocity.C", "Aura.B", "AutoClicker.B", "Protocol.H")
                     .contains(name + "." + type);
             write(enabled, !disabled);
             write(banning, true);
@@ -122,6 +123,10 @@ public final class ConfigManager {
         write("checks.AutoClicker.B.window-ticks", 2);
         write("checks.GroundSpoof.C.exempt-placing", true);
         write("checks.Flight.E.tolerance", 0.3D);
+        write("ping-limit.max-ping", 500);
+        write("ping-limit.seconds", 1);
+        write("ping-limit.message", "&cYour ping is too high.");
+        write("checks.Speed.B.sprint-grace-ticks", 2);
         write("transaction-timeout.seconds", 30);
         write("transaction-timeout.message", "&cTimed out.");
         write("teleport-exempt-ms", 1000);
@@ -212,6 +217,11 @@ public final class ConfigManager {
             config.set("config-version", 7);
         }
 
+        if (config.getInt("config-version", 0) < 8) {
+            config.set("checks.Protocol.H.enabled", false);
+            config.set("config-version", 8);
+        }
+
         plugin.saveConfig();
         plugin.reloadConfig();
     }
@@ -235,6 +245,10 @@ public final class ConfigManager {
                 : config.getString("punishment.ban-broadcast");
         this.maxHorizontalSpeed = config.getDouble("checks.Speed.C.max-speed", 1.0D);
         this.maxVerticalSpeed = config.getDouble("checks.Speed.D.max-speed", 0.6D);
+        this.maxPing = Math.max(0, config.getInt("ping-limit.max-ping", 500));
+        this.maxPingSeconds = Math.max(0, config.getInt("ping-limit.seconds", 1));
+        this.pingMessage = config.getString("ping-limit.message");
+        this.sprintGraceTicks = Math.max(0, config.getInt("checks.Speed.B.sprint-grace-ticks", 2));
         this.teleportExemptMs = Math.max(0, config.getInt("teleport-exempt-ms", 1000));
         this.highJumpTolerance = Math.max(0.0D, config.getDouble("checks.Flight.E.tolerance", 0.3D));
         this.transactionTimeoutSeconds = Math.max(0, config.getInt("transaction-timeout.seconds", 30));

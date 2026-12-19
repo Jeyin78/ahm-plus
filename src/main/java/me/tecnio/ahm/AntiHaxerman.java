@@ -20,6 +20,9 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.scheduler.BukkitTask;
 import java.io.File;
 import java.io.IOException;
+import java.util.UUID;
+import java.util.Map;
+import java.util.HashMap;
 import me.tecnio.ahm.command.impl.InfoCommand;
 import me.tecnio.ahm.config.ConfigManager;
 import me.tecnio.ahm.data.PlayerData;
@@ -84,6 +87,7 @@ public enum AntiHaxerman {
         registerCommands();
         scheduleViolationReset();
         scheduleTransactionTimeout();
+        schedulePingLimit();
     }
 
     public void end() {
@@ -108,6 +112,40 @@ public enum AntiHaxerman {
         if (this.violationResetTask != null) this.violationResetTask.cancel();
         this.violationResetTask = null;
         scheduleViolationReset();
+    }
+
+    // Players with a ping over the limit for too long are kicked. Checked twice a second.
+    private void schedulePingLimit() {
+        final Map<UUID, Long> since = new HashMap<>();
+
+        Bukkit.getScheduler().runTaskTimer(this.plugin, () -> {
+            final ConfigManager config = get(ConfigManager.class);
+            final long now = System.currentTimeMillis();
+
+            since.keySet().removeIf(id -> Bukkit.getPlayer(id) == null);
+
+            if (config.getMaxPing() <= 0) {
+                since.clear();
+                return;
+            }
+
+            Bukkit.getOnlinePlayers().forEach(player -> {
+                final PlayerData data = get(PlayerDataManager.class).get(player.getUniqueId());
+                if (data == null) return;
+
+                if (data.getConnectionTracker().getTransactionPing() <= config.getMaxPing()) {
+                    since.remove(player.getUniqueId());
+                    return;
+                }
+
+                final long start = since.computeIfAbsent(player.getUniqueId(), id -> now);
+
+                if (now - start > config.getMaxPingSeconds() * 1000L) {
+                    since.remove(player.getUniqueId());
+                    player.kickPlayer(ChatUtil.translate(config.getPingMessage()));
+                }
+            });
+        }, 10L, 10L);
     }
 
     // Kicks players who stopped answering transactions. Runs every second.

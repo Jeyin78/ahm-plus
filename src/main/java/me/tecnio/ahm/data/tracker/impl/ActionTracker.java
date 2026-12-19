@@ -24,6 +24,9 @@ public final class ActionTracker extends Tracker {
     private final TickTimer attackTimer = new TickTimer(data);
     private int hits;
 
+    // The sprint packet and the movement it affects can arrive a tick apart.
+    private final TickTimer ticksSinceSprintChange = new TickTimer(this.data);
+
     private boolean blocking, placing;
     private volatile long lastPlaceTime;
 
@@ -39,11 +42,13 @@ public final class ActionTracker extends Tracker {
             switch (wrapper.getAction()) {
                 case START_SPRINTING: {
                     this.sprinting = true;
+                    this.ticksSinceSprintChange.reset();
                     break;
                 }
 
                 case STOP_SPRINTING: {
                     this.sprinting = false;
+                    this.ticksSinceSprintChange.reset();
                     break;
                 }
 

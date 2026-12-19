@@ -8,6 +8,9 @@ import me.tecnio.ahm.check.Check;
 import me.tecnio.ahm.check.api.annotations.CheckManifest;
 import me.tecnio.ahm.check.type.PacketCheck;
 import me.tecnio.ahm.data.PlayerData;
+import me.tecnio.ahm.util.world.BlockUtil;
+import org.bukkit.Location;
+import org.bukkit.block.Block;
 
 @CheckManifest(name = "Scaffold", type = "E", description = "Checks for placing against a face that cannot be seen.",
         threshold = 10)
@@ -39,7 +42,10 @@ public final class ScaffoldE extends Check implements PacketCheck {
             final double y = data.getPositionTracker().getY();
             final double z = data.getPositionTracker().getZ();
 
+            // Only full blocks have faces on the edge of their cell. A ladder, stairs or a fence
+            // has its faces somewhere else, so those are left alone.
             if (this.pending != null && this.face < 6 && !data.getPlayer().isInsideVehicle()
+                    && isFullBlock()
                     && !data.getPositionTracker().isTeleported()) {
                 // The place packet comes before this tick's position, so accept either tick.
                 final boolean visible = isVisible(x, y, z) || isVisible(this.lastX, this.lastY, this.lastZ);
@@ -59,6 +65,13 @@ public final class ScaffoldE extends Check implements PacketCheck {
             this.lastY = y;
             this.lastZ = z;
         }
+    }
+
+    private boolean isFullBlock() {
+        final Block block = BlockUtil.getBlockAsync(new Location(data.getPlayer().getWorld(),
+                this.pending.getX(), this.pending.getY(), this.pending.getZ()));
+
+        return block != null && block.getType().isOccluding();
     }
 
     // A face can only be seen from the side its plane points to.

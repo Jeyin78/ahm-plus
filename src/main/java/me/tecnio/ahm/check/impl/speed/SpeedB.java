@@ -1,6 +1,8 @@
 package me.tecnio.ahm.check.impl.speed;
 
+import me.tecnio.ahm.AntiHaxerman;
 import me.tecnio.ahm.check.Check;
+import me.tecnio.ahm.config.ConfigManager;
 import me.tecnio.ahm.check.api.annotations.CheckManifest;
 import me.tecnio.ahm.check.type.PositionCheck;
 import me.tecnio.ahm.data.PlayerData;
@@ -26,7 +28,11 @@ public final class SpeedB extends Check implements PositionCheck {
 
         final double max = data.getExemptTracker().isExempt(ExemptType.SLOW) ? compensation : 1.0E-14D;
 
-        final boolean invalid = smallest > max;
+        // Right after the sprint state changes, the emulation can be a tick behind the client.
+        final boolean desync = data.getActionTracker().getTicksSinceSprintChange().getDelta()
+                <= AntiHaxerman.get(ConfigManager.class).getSprintGraceTicks();
+
+        final boolean invalid = smallest > max && !desync;
         final boolean exempt = this.isExempt(
                 ExemptType.JOIN,
                 ExemptType.TELEPORTED_RECENTLY,
