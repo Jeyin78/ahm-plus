@@ -35,6 +35,7 @@ public final class ConfigManager {
     private int autoClickerWindow, teleportExemptMs, transactionTimeoutSeconds;
     private String transactionTimeoutMessage, pingMessage;
     private int maxPing, maxPingSeconds, sprintGraceTicks;
+    private boolean pingLimitEnabled;
     private String violationResetMessage;
     private List<String> alertHover;
 
@@ -123,6 +124,7 @@ public final class ConfigManager {
         write("checks.AutoClicker.B.window-ticks", 2);
         write("checks.GroundSpoof.C.exempt-placing", true);
         write("checks.Flight.E.tolerance", 0.3D);
+        write("ping-limit.enabled", false);
         write("ping-limit.max-ping", 500);
         write("ping-limit.seconds", 1);
         write("ping-limit.message", "&cYour ping is too high.");
@@ -227,6 +229,12 @@ public final class ConfigManager {
             config.set("config-version", 9);
         }
 
+        // The ping limit is now opt-in.
+        if (config.getInt("config-version", 0) < 10) {
+            config.set("ping-limit.enabled", false);
+            config.set("config-version", 10);
+        }
+
         plugin.saveConfig();
         plugin.reloadConfig();
     }
@@ -250,6 +258,7 @@ public final class ConfigManager {
                 : config.getString("punishment.ban-broadcast");
         this.maxHorizontalSpeed = config.getDouble("checks.Speed.C.max-speed", 1.0D);
         this.maxVerticalSpeed = config.getDouble("checks.Speed.D.max-speed", 0.6D);
+        this.pingLimitEnabled = config.getBoolean("ping-limit.enabled", false);
         this.maxPing = Math.max(0, config.getInt("ping-limit.max-ping", 500));
         this.maxPingSeconds = Math.max(0, config.getInt("ping-limit.seconds", 1));
         this.pingMessage = config.getString("ping-limit.message");

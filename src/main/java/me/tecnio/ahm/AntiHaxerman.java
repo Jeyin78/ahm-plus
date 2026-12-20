@@ -124,7 +124,7 @@ public enum AntiHaxerman {
 
             since.keySet().removeIf(id -> Bukkit.getPlayer(id) == null);
 
-            if (config.getMaxPing() <= 0) {
+            if (!config.isPingLimitEnabled() || config.getMaxPing() <= 0) {
                 since.clear();
                 return;
             }

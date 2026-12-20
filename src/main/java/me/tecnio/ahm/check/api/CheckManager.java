@@ -38,6 +38,7 @@ import me.tecnio.ahm.check.impl.scaffold.ScaffoldB;
 import me.tecnio.ahm.check.impl.scaffold.ScaffoldC;
 import me.tecnio.ahm.check.impl.scaffold.ScaffoldD;
 import me.tecnio.ahm.check.impl.scaffold.ScaffoldE;
+import me.tecnio.ahm.check.impl.scaffold.ScaffoldF;
 import me.tecnio.ahm.check.impl.noslow.NoSlowA;
 import me.tecnio.ahm.check.impl.noslow.NoSlowB;
 import me.tecnio.ahm.check.impl.speed.SpeedA;
@@ -118,6 +119,7 @@ public final class CheckManager {
         this.checks.add(ScaffoldC.class);
         this.checks.add(ScaffoldD.class);
         this.checks.add(ScaffoldE.class);
+        this.checks.add(ScaffoldF.class);
 
         this.checks.add(SpeedA.class);
         this.checks.add(SpeedB.class);
