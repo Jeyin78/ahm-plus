@@ -5,6 +5,7 @@ import lombok.SneakyThrows;
 import me.tecnio.ahm.check.Check;
 import me.tecnio.ahm.check.impl.aim.AimA;
 import me.tecnio.ahm.check.impl.aim.AimB;
+import me.tecnio.ahm.check.impl.aim.AimC;
 import me.tecnio.ahm.check.impl.aura.AuraA;
 import me.tecnio.ahm.check.impl.aura.AuraB;
 import me.tecnio.ahm.check.impl.aura.AuraC;
@@ -63,6 +64,7 @@ public final class CheckManager {
     public CheckManager() {
         this.checks.add(AimA.class);
         this.checks.add(AimB.class);
+        this.checks.add(AimC.class);
 
         this.checks.add(AuraA.class);
         this.checks.add(AuraB.class);

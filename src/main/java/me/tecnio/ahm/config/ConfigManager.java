@@ -88,7 +88,7 @@ public final class ConfigManager {
             final String banning = header + ".punish";
             final String maxVl = header + ".max-vl";
 
-            final boolean disabled = Arrays.asList("Velocity.C", "Aura.B", "AutoClicker.B", "Protocol.H")
+            final boolean disabled = Arrays.asList("Velocity.C", "Aura.B", "AutoClicker.B", "Protocol.H", "Flight.E")
                     .contains(name + "." + type);
             write(enabled, !disabled);
             write(banning, true);
@@ -220,6 +220,11 @@ public final class ConfigManager {
         if (config.getInt("config-version", 0) < 8) {
             config.set("checks.Protocol.H.enabled", false);
             config.set("config-version", 8);
+        }
+
+        if (config.getInt("config-version", 0) < 9) {
+            config.set("checks.Flight.E.enabled", false);
+            config.set("config-version", 9);
         }
 
         plugin.saveConfig();
