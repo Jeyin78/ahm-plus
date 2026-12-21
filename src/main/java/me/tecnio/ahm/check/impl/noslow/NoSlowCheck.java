@@ -26,6 +26,7 @@ abstract class NoSlowCheck extends Check implements PacketCheck {
     private static final double LIMIT = 0.15D;
 
     private Material using;
+    private long lastDrop;
     private int ticks;
 
     NoSlowCheck(final PlayerData data) {
@@ -34,6 +35,11 @@ abstract class NoSlowCheck extends Check implements PacketCheck {
 
     /** Whether right-clicking with this item starts using it. */
     abstract boolean startsUsing(ItemStack item);
+
+    /** Whether dropping an item exempts the player for one second. */
+    boolean exemptsDrop() {
+        return false;
+    }
 
     /** How long the use can last before the game ends it. */
     abstract int maxUseTicks();
@@ -51,8 +57,12 @@ abstract class NoSlowCheck extends Check implements PacketCheck {
                 this.ticks = 0;
             }
         } else if (packet instanceof GPacketPlayClientBlockDig) {
-            if (((GPacketPlayClientBlockDig) packet).getType() == PlayerEnums.DigType.RELEASE_USE_ITEM) {
+            final PlayerEnums.DigType type = ((GPacketPlayClientBlockDig) packet).getType();
+
+            if (type == PlayerEnums.DigType.RELEASE_USE_ITEM) {
                 this.using = null;
+            } else if (type == PlayerEnums.DigType.DROP_ITEM || type == PlayerEnums.DigType.DROP_ALL_ITEMS) {
+                this.lastDrop = System.currentTimeMillis();
             }
         } else if (packet instanceof PacketPlayClientFlying && this.using != null) {
             final ItemStack held = data.getPlayer().getItemInHand();
@@ -70,7 +80,9 @@ abstract class NoSlowCheck extends Check implements PacketCheck {
         final PositionTracker position = data.getPositionTracker();
 
         // Jumping, ice and knockback keep momentum, so only judge plain walking.
-        final boolean exempt = !position.isOnGround() || !position.isLastOnGround()
+        final boolean dropped = exemptsDrop() && System.currentTimeMillis() - this.lastDrop < 1000L;
+
+        final boolean exempt = dropped || !position.isOnGround() || !position.isLastOnGround()
                 || data.getVelocityTracker().getTicksSinceVelocity() < 20
                 || data.getVelocityTracker().getTicksSinceExplosion() < 20
                 || this.isExempt(ExemptType.JOIN, ExemptType.TELEPORTED_RECENTLY, ExemptType.FLIGHT,

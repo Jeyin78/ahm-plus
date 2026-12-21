@@ -35,7 +35,7 @@ public final class ConfigManager {
     private int autoClickerWindow, teleportExemptMs, transactionTimeoutSeconds;
     private String transactionTimeoutMessage, pingMessage;
     private int maxPing, maxPingSeconds, sprintGraceTicks;
-    private boolean pingLimitEnabled;
+    private boolean pingLimitEnabled, noSlowExemptDrop;
     private String violationResetMessage;
     private List<String> alertHover;
 
@@ -124,6 +124,7 @@ public final class ConfigManager {
         write("checks.AutoClicker.B.window-ticks", 2);
         write("checks.GroundSpoof.C.exempt-placing", true);
         write("checks.Flight.E.tolerance", 0.3D);
+        write("checks.NoSlow.A.exempt-drop", true);
         write("ping-limit.enabled", false);
         write("ping-limit.max-ping", 500);
         write("ping-limit.seconds", 1);
@@ -263,6 +264,7 @@ public final class ConfigManager {
         this.maxPingSeconds = Math.max(0, config.getInt("ping-limit.seconds", 1));
         this.pingMessage = config.getString("ping-limit.message");
         this.sprintGraceTicks = Math.max(0, config.getInt("checks.Speed.B.sprint-grace-ticks", 2));
+        this.noSlowExemptDrop = config.getBoolean("checks.NoSlow.A.exempt-drop", true);
         this.teleportExemptMs = Math.max(0, config.getInt("teleport-exempt-ms", 1000));
         this.highJumpTolerance = Math.max(0.0D, config.getDouble("checks.Flight.E.tolerance", 0.3D));
         this.transactionTimeoutSeconds = Math.max(0, config.getInt("transaction-timeout.seconds", 30));
@@ -306,6 +308,24 @@ public final class ConfigManager {
             this.commandsMap.put(checkId, config.getStringList(commands));
             this.setbackMap.put(checkId, config.getBoolean(header + ".setback"));
         }
+    }
+
+    public void setPunishing(final String checkId, final boolean punish) {
+        final JavaPlugin plugin = AntiHaxerman.get().getPlugin();
+
+        this.punishMap.put(checkId, punish);
+
+        plugin.getConfig().set("checks." + checkId + ".punish", punish);
+        plugin.saveConfig();
+    }
+
+    public void setSetback(final String checkId, final boolean setback) {
+        final JavaPlugin plugin = AntiHaxerman.get().getPlugin();
+
+        this.setbackMap.put(checkId, setback);
+
+        plugin.getConfig().set("checks." + checkId + ".setback", setback);
+        plugin.saveConfig();
     }
 
     public int getMaxVl(final String checkId) {

@@ -11,6 +11,7 @@ import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
@@ -120,7 +121,13 @@ public final class ChecksGui implements Listener {
 
         if (slot < 0 || slot >= menu.inventory.getSize()) return;
         if (!event.getWhoClicked().hasPermission(PERMISSION)) return;
-        if (!event.isLeftClick() && !event.isRightClick()) return;
+
+        final ClickType click = event.getClick();
+
+        // Middle click only exists in creative mode, so dropping (Q) does the same.
+        if (click != ClickType.LEFT && click != ClickType.SHIFT_LEFT && click != ClickType.RIGHT
+                && click != ClickType.SHIFT_RIGHT && click != ClickType.MIDDLE && click != ClickType.DROP
+                && click != ClickType.CONTROL_DROP) return;
 
         final int index = indexOf(slot);
 
@@ -135,11 +142,28 @@ public final class ChecksGui implements Listener {
             final ConfigManager config = AntiHaxerman.get(ConfigManager.class);
             final String id = id(menu.checks.get(index));
 
-            if (event.isRightClick()) {
-                // Right click raises the VL a check punishes at, shift right click lowers it.
-                config.setMaxVl(id, Math.max(1, config.getMaxVl(id) + (event.isShiftClick() ? -1 : 1)));
-            } else {
-                config.setEnabled(id, !config.isEnabled(id));
+            switch (click) {
+                case RIGHT:
+                    config.setMaxVl(id, config.getMaxVl(id) + 1);
+                    break;
+
+                case SHIFT_RIGHT:
+                    config.setMaxVl(id, Math.max(1, config.getMaxVl(id) - 1));
+                    break;
+
+                case SHIFT_LEFT:
+                    config.setSetback(id, !config.getSetbackMap().get(id));
+                    break;
+
+                case MIDDLE:
+                case DROP:
+                case CONTROL_DROP:
+                    config.setPunishing(id, !config.getPunishMap().get(id));
+                    break;
+
+                default:
+                    config.setEnabled(id, !config.isEnabled(id));
+                    break;
             }
 
             renderCategory(menu);
@@ -183,12 +207,20 @@ public final class ChecksGui implements Listener {
                     "&7" + info.description(),
                     enabled ? "&aEnabled" : "&cDisabled",
                     "&7Max VL: &f" + AntiHaxerman.get(ConfigManager.class).getMaxVl(id(info)),
-                    "&8Left click: toggle",
+                    "&7Punish: " + state(AntiHaxerman.get(ConfigManager.class).getPunishMap().get(id(info)))
+                            + "  &7Setback: " + state(AntiHaxerman.get(ConfigManager.class).getSetbackMap().get(id(info))),
+                    "&8Left click: toggle check",
+                    "&8Shift left click: toggle setback",
+                    "&8Middle click or Q: toggle punish",
                     "&8Right click: +1 max VL",
                     "&8Shift right click: -1 max VL"));
         }
 
         menu.inventory.setItem(BACK_SLOT, item(Material.ARROW, 0, "&eBack"));
+    }
+
+    private String state(final Boolean value) {
+        return value != null && value ? "&aon" : "&coff";
     }
 
     private Material icon(final String category) {

@@ -1,0 +1,455 @@
+checks:
+  Aim:
+    A:
+      enabled: true
+      punish: true
+      max-vl: 20
+      setback: false
+      commands:
+      - ban %player% Cheating
+    B:
+      enabled: true
+      punish: true
+      max-vl: 20
+      setback: false
+      commands:
+      - ban %player% Cheating
+    C:
+      enabled: true
+      punish: true
+      max-vl: 20
+      setback: false
+      commands:
+      - ban %player% Cheating
+  Aura:
+    A:
+      enabled: true
+      punish: true
+      max-vl: 20
+      setback: false
+      commands:
+      - ban %player% Cheating
+    B:
+      enabled: false
+      punish: true
+      max-vl: 20
+      setback: false
+      commands:
+      - ban %player% Cheating
+    C:
+      enabled: true
+      punish: true
+      max-vl: 1
+      setback: false
+      commands:
+      - ban %player% Cheating
+    D:
+      enabled: true
+      punish: true
+      max-vl: 10
+      setback: false
+      commands:
+      - ban %player% Cheating
+  AutoClicker:
+    A:
+      enabled: true
+      punish: true
+      max-vl: 5
+      setback: false
+      commands:
+      - kick %player% Please reduce your clicking speed
+      max-cps: 25
+    B:
+      enabled: false
+      punish: true
+      max-vl: 10
+      setback: false
+      commands:
+      - ban %player% Cheating
+      window-ticks: 2
+  BedAura:
+    A:
+      enabled: true
+      punish: true
+      max-vl: 3
+      setback: false
+      commands:
+      - ban %player% Cheating
+    B:
+      enabled: false
+      punish: true
+      max-vl: 3
+      setback: false
+      commands:
+      - ban %player% Cheating
+  FastBreak:
+    A:
+      enabled: true
+      punish: true
+      max-vl: 10
+      setback: false
+      commands:
+      - ban %player% Cheating
+  Flight:
+    A:
+      enabled: true
+      punish: true
+      max-vl: 50
+      setback: false
+      commands:
+      - ban %player% Cheating
+    B:
+      enabled: true
+      punish: true
+      max-vl: 20
+      setback: false
+      commands:
+      - ban %player% Cheating
+    C:
+      enabled: true
+      punish: true
+      max-vl: 20
+      setback: false
+      commands:
+      - ban %player% Cheating
+    D:
+      enabled: true
+      punish: true
+      max-vl: 30
+      setback: false
+      commands:
+      - ban %player% Cheating
+    E:
+      enabled: false
+      punish: true
+      max-vl: 10
+      setback: false
+      commands:
+      - ban %player% Cheating
+      tolerance: 0.3
+  GroundSpoof:
+    A:
+      enabled: true
+      punish: false
+      max-vl: 20
+      setback: true
+      commands:
+      - ban %player% Cheating
+    B:
+      enabled: true
+      punish: false
+      max-vl: 10
+      setback: true
+      commands:
+      - ban %player% Cheating
+    C:
+      enabled: true
+      punish: false
+      max-vl: 20
+      setback: true
+      commands:
+      - ban %player% Cheating
+      exempt-placing: true
+  Hitbox:
+    A:
+      enabled: true
+      punish: true
+      max-vl: 20
+      setback: false
+      commands:
+      - ban %player% Cheating
+      reach: 3.1
+      expand: 0.2
+      buffer: 2
+    B:
+      enabled: true
+      punish: true
+      max-vl: 20
+      setback: false
+      commands:
+      - ban %player% Cheating
+      max-distance: 6.0
+  Interact:
+    A:
+      enabled: true
+      punish: true
+      max-vl: 5
+      setback: false
+      commands:
+      - ban %player% Cheating
+    B:
+      enabled: true
+      punish: true
+      max-vl: 20
+      setback: false
+      commands:
+      - ban %player% Cheating
+    C:
+      enabled: true
+      punish: true
+      max-vl: 20
+      setback: false
+      commands:
+      - ban %player% Cheating
+    D:
+      enabled: true
+      punish: true
+      max-vl: 10
+      setback: false
+      commands:
+      - ban %player% Cheating
+    E:
+      enabled: true
+      punish: false
+      max-vl: 10
+      setback: true
+      commands:
+      - ban %player% Cheating
+    F:
+      enabled: true
+      punish: false
+      max-vl: 10
+      setback: true
+      commands:
+      - ban %player% Cheating
+      max-speed: 0.16
+      grace-ticks: 10
+      buffer: 5
+    G:
+      enabled: true
+      punish: false
+      max-vl: 10
+      setback: true
+      commands:
+      - ban %player% Cheating
+      max-speed: 0.18
+      grace-ticks: 10
+      buffer: 2
+  NoSlow:
+    A:
+      enabled: true
+      punish: true
+      max-vl: 10
+      setback: true
+      commands:
+      - ban %player% Cheating
+      exempt-drop: true
+    B:
+      enabled: true
+      punish: true
+      max-vl: 10
+      setback: true
+      commands:
+      - ban %player% Cheating
+  Protocol:
+    A:
+      enabled: true
+      punish: true
+      max-vl: 20
+      setback: false
+      commands:
+      - ban %player% Cheating
+    B:
+      enabled: true
+      punish: true
+      max-vl: 20
+      setback: false
+      commands:
+      - ban %player% Cheating
+    C:
+      enabled: true
+      punish: true
+      max-vl: 20
+      setback: false
+      commands:
+      - ban %player% Cheating
+    D:
+      enabled: true
+      punish: true
+      max-vl: 20
+      setback: false
+      commands:
+      - ban %player% Cheating
+    E:
+      enabled: true
+      punish: true
+      max-vl: 20
+      setback: false
+      commands:
+      - ban %player% Cheating
+    F:
+      enabled: true
+      punish: true
+      max-vl: 20
+      setback: false
+      commands:
+      - ban %player% Cheating
+    G:
+      enabled: true
+      punish: true
+      max-vl: 20
+      setback: false
+      commands:
+      - ban %player% Cheating
+    H:
+      enabled: false
+      punish: true
+      max-vl: 20
+      setback: false
+      commands:
+      - ban %player% Cheating
+  Scaffold:
+    A:
+      enabled: true
+      punish: true
+      max-vl: 10
+      setback: true
+      commands:
+      - ban %player% Cheating
+    B:
+      enabled: true
+      punish: true
+      max-vl: 10
+      setback: true
+      commands:
+      - ban %player% Cheating
+    C:
+      enabled: true
+      punish: false
+      max-vl: 10
+      setback: false
+      commands:
+      - ban %player% Cheating
+    D:
+      enabled: true
+      punish: true
+      max-vl: 10
+      setback: true
+      commands:
+      - ban %player% Cheating
+    E:
+      enabled: true
+      punish: true
+      max-vl: 10
+      setback: true
+      commands:
+      - ban %player% Cheating
+    F:
+      enabled: true
+      punish: false
+      max-vl: 10
+      setback: true
+      commands:
+      - ban %player% Cheating
+  Speed:
+    A:
+      enabled: true
+      punish: true
+      max-vl: 20
+      setback: false
+      commands:
+      - ban %player% Cheating
+    B:
+      enabled: true
+      punish: true
+      max-vl: 20
+      setback: false
+      commands:
+      - ban %player% Cheating
+      sprint-grace-ticks: 2
+    C:
+      enabled: true
+      punish: false
+      max-vl: 20
+      setback: true
+      commands:
+      - ban %player% Cheating
+      max-speed: 1.0
+    D:
+      enabled: true
+      punish: false
+      max-vl: 20
+      setback: true
+      commands:
+      - ban %player% Cheating
+      max-speed: 0.6
+    E:
+      enabled: true
+      punish: true
+      max-vl: 20
+      setback: false
+      commands:
+      - ban %player% Cheating
+    F:
+      enabled: true
+      punish: true
+      max-vl: 20
+      setback: false
+      commands:
+      - ban %player% Cheating
+      max-speed: 1.5
+  Timer:
+    A:
+      enabled: true
+      punish: true
+      max-vl: 30
+      setback: false
+      commands:
+      - ban %player% Cheating
+    B:
+      enabled: true
+      punish: true
+      max-vl: 10
+      setback: false
+      commands:
+      - ban %player% Cheating
+  Velocity:
+    A:
+      enabled: true
+      punish: true
+      max-vl: 5
+      setback: false
+      commands:
+      - ban %player% Cheating
+    B:
+      enabled: true
+      punish: true
+      max-vl: 5
+      setback: false
+      commands:
+      - ban %player% Cheating
+    C:
+      enabled: false
+      punish: true
+      max-vl: 20
+      setback: false
+      commands:
+      - ban %player% Cheating
+alerts:
+  format: '&7[&4AHM&7] &c%player% &7failed &c%check% &7(&cType %type%&7) &cx%vl%%dev%'
+  hover:
+  - '&c%description%'
+  - ' '
+  - '&7%debug%'
+  - ' '
+  - '&cPing: &7%ping%ms &cMaxVl: &7%maxvl% &cState: &7%state%'
+  click-command: /tp %player%
+  sound: ORB_PICKUP
+violations:
+  reset-minutes: 8
+  reset-message: '&7[&4AHM&7] &7All violation levels have been reset.'
+ping-limit:
+  enabled: false
+  max-ping: 500
+  seconds: 1
+  message: '&cYour ping is too high.'
+transaction-timeout:
+  seconds: 30
+  message: '&cTimed out.'
+teleport-exempt-ms: 1000
+punishment:
+  ban-broadcast:
+  - '&7&m----------------------------------------'
+  - '&7[&4AHM&7] &c%player% &7was banned for cheating.'
+  - '&7&m----------------------------------------'
+config-version: 10
