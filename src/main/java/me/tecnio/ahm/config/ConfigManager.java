@@ -36,6 +36,8 @@ public final class ConfigManager {
     private String transactionTimeoutMessage, pingMessage;
     private int maxPing, maxPingSeconds, sprintGraceTicks;
     private boolean pingLimitEnabled, noSlowExemptDrop;
+    private int lagGapMs, lagBurst, lagWindowMs, clickSamples, clickMaxDelay;
+    private double lagDistance, maxScaffoldRotation, clickMaxDeviation;
     private String violationResetMessage;
     private List<String> alertHover;
 
@@ -125,6 +127,14 @@ public final class ConfigManager {
         write("checks.GroundSpoof.C.exempt-placing", true);
         write("checks.Flight.E.tolerance", 0.3D);
         write("checks.NoSlow.A.exempt-drop", true);
+        write("checks.Hitbox.C.min-gap-ms", 250);
+        write("checks.Hitbox.C.min-burst", 5);
+        write("checks.Hitbox.C.burst-window-ms", 40);
+        write("checks.Hitbox.C.min-distance", 1.0D);
+        write("checks.Scaffold.G.max-rotation", 70.0D);
+        write("checks.AutoClicker.C.samples", 30);
+        write("checks.AutoClicker.C.max-deviation", 0.4D);
+        write("checks.AutoClicker.C.max-delay-ticks", 4);
         write("ping-limit.enabled", false);
         write("ping-limit.max-ping", 500);
         write("ping-limit.seconds", 1);
@@ -236,6 +246,17 @@ public final class ConfigManager {
             config.set("config-version", 10);
         }
 
+        // SpeedB kicks instead of banning while its sprint false flags are being sorted out.
+        if (config.getInt("config-version", 0) < 11) {
+            final List<String> commands = config.getStringList("checks.Speed.B.commands");
+
+            if (commands.size() == 1 && commands.get(0).startsWith("ban ")) {
+                config.set("checks.Speed.B.commands", Collections.singletonList("kick %player% Invalid movement"));
+            }
+
+            config.set("config-version", 11);
+        }
+
         plugin.saveConfig();
         plugin.reloadConfig();
     }
@@ -264,6 +285,14 @@ public final class ConfigManager {
         this.maxPingSeconds = Math.max(0, config.getInt("ping-limit.seconds", 1));
         this.pingMessage = config.getString("ping-limit.message");
         this.sprintGraceTicks = Math.max(0, config.getInt("checks.Speed.B.sprint-grace-ticks", 2));
+        this.lagGapMs = Math.max(1, config.getInt("checks.Hitbox.C.min-gap-ms", 250));
+        this.lagBurst = Math.max(2, config.getInt("checks.Hitbox.C.min-burst", 5));
+        this.lagWindowMs = Math.max(1, config.getInt("checks.Hitbox.C.burst-window-ms", 40));
+        this.lagDistance = config.getDouble("checks.Hitbox.C.min-distance", 1.0D);
+        this.maxScaffoldRotation = config.getDouble("checks.Scaffold.G.max-rotation", 70.0D);
+        this.clickSamples = Math.max(10, config.getInt("checks.AutoClicker.C.samples", 30));
+        this.clickMaxDeviation = config.getDouble("checks.AutoClicker.C.max-deviation", 0.4D);
+        this.clickMaxDelay = Math.max(1, config.getInt("checks.AutoClicker.C.max-delay-ticks", 4));
         this.noSlowExemptDrop = config.getBoolean("checks.NoSlow.A.exempt-drop", true);
         this.teleportExemptMs = Math.max(0, config.getInt("teleport-exempt-ms", 1000));
         this.highJumpTolerance = Math.max(0.0D, config.getDouble("checks.Flight.E.tolerance", 0.3D));

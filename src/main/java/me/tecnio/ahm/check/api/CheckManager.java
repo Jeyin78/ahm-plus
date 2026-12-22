@@ -12,6 +12,7 @@ import me.tecnio.ahm.check.impl.aura.AuraC;
 import me.tecnio.ahm.check.impl.aura.AuraD;
 import me.tecnio.ahm.check.impl.autoclicker.AutoClickerA;
 import me.tecnio.ahm.check.impl.autoclicker.AutoClickerB;
+import me.tecnio.ahm.check.impl.autoclicker.AutoClickerC;
 import me.tecnio.ahm.check.impl.bedaura.BedAuraA;
 import me.tecnio.ahm.check.impl.bedaura.BedAuraB;
 import me.tecnio.ahm.check.impl.fastbreak.FastBreakA;
@@ -25,6 +26,7 @@ import me.tecnio.ahm.check.impl.groundspoof.GroundSpoofB;
 import me.tecnio.ahm.check.impl.groundspoof.GroundSpoofC;
 import me.tecnio.ahm.check.impl.hitbox.HitboxA;
 import me.tecnio.ahm.check.impl.hitbox.HitboxB;
+import me.tecnio.ahm.check.impl.hitbox.HitboxC;
 import me.tecnio.ahm.check.impl.interact.InteractA;
 import me.tecnio.ahm.check.impl.interact.InteractB;
 import me.tecnio.ahm.check.impl.interact.InteractC;
@@ -32,6 +34,7 @@ import me.tecnio.ahm.check.impl.interact.InteractD;
 import me.tecnio.ahm.check.impl.interact.InteractE;
 import me.tecnio.ahm.check.impl.interact.InteractF;
 import me.tecnio.ahm.check.impl.interact.InteractG;
+import me.tecnio.ahm.check.impl.interact.InteractH;
 import me.tecnio.ahm.check.impl.protocol.*;
 import me.tecnio.ahm.check.impl.scaffold.ScaffoldA;
 import me.tecnio.ahm.check.impl.scaffold.ScaffoldB;
@@ -39,6 +42,7 @@ import me.tecnio.ahm.check.impl.scaffold.ScaffoldC;
 import me.tecnio.ahm.check.impl.scaffold.ScaffoldD;
 import me.tecnio.ahm.check.impl.scaffold.ScaffoldE;
 import me.tecnio.ahm.check.impl.scaffold.ScaffoldF;
+import me.tecnio.ahm.check.impl.scaffold.ScaffoldG;
 import me.tecnio.ahm.check.impl.noslow.NoSlowA;
 import me.tecnio.ahm.check.impl.noslow.NoSlowB;
 import me.tecnio.ahm.check.impl.speed.SpeedA;
@@ -74,6 +78,7 @@ public final class CheckManager {
 
         this.checks.add(AutoClickerA.class);
         this.checks.add(AutoClickerB.class);
+        this.checks.add(AutoClickerC.class);
 
         this.checks.add(BedAuraA.class);
         this.checks.add(BedAuraB.class);
@@ -92,6 +97,7 @@ public final class CheckManager {
 
         this.checks.add(HitboxA.class);
         this.checks.add(HitboxB.class);
+        this.checks.add(HitboxC.class);
 
         this.checks.add(InteractA.class);
         this.checks.add(InteractB.class);
@@ -100,6 +106,7 @@ public final class CheckManager {
         this.checks.add(InteractE.class);
         this.checks.add(InteractF.class);
         this.checks.add(InteractG.class);
+        this.checks.add(InteractH.class);
 
         this.checks.add(NoSlowA.class);
         this.checks.add(NoSlowB.class);
@@ -120,6 +127,7 @@ public final class CheckManager {
         this.checks.add(ScaffoldD.class);
         this.checks.add(ScaffoldE.class);
         this.checks.add(ScaffoldF.class);
+        this.checks.add(ScaffoldG.class);
 
         this.checks.add(SpeedA.class);
         this.checks.add(SpeedB.class);

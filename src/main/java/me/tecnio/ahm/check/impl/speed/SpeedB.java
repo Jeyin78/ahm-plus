@@ -29,8 +29,10 @@ public final class SpeedB extends Check implements PositionCheck {
         final double max = data.getExemptTracker().isExempt(ExemptType.SLOW) ? compensation : 1.0E-14D;
 
         // Right after the sprint state changes, the emulation can be a tick behind the client.
-        final boolean desync = data.getActionTracker().getTicksSinceSprintChange().getDelta()
-                <= AntiHaxerman.get(ConfigManager.class).getSprintGraceTicks();
+        // Hitting while sprinting also stops the sprint and slows the player on both sides.
+        final int grace = AntiHaxerman.get(ConfigManager.class).getSprintGraceTicks();
+        final boolean desync = data.getActionTracker().getTicksSinceSprintChange().getDelta() <= grace
+                || data.getActionTracker().getAttackTimer().getDelta() <= grace;
 
         final boolean invalid = smallest > max && !desync;
         final boolean exempt = this.isExempt(

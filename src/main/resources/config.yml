@@ -355,7 +355,7 @@ checks:
       max-vl: 20
       setback: false
       commands:
-      - ban %player% Cheating
+      - kick %player% Invalid movement
       sprint-grace-ticks: 2
     C:
       enabled: true
@@ -452,4 +452,4 @@ punishment:
   - '&7&m----------------------------------------'
   - '&7[&4AHM&7] &c%player% &7was banned for cheating.'
   - '&7&m----------------------------------------'
-config-version: 10
+config-version: 11
