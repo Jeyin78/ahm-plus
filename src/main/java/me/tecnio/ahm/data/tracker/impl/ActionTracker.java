@@ -1,5 +1,6 @@
 package me.tecnio.ahm.data.tracker.impl;
 
+import me.tecnio.ahm.util.Compat;
 import ac.artemis.packet.spigot.wrappers.GPacket;
 import ac.artemis.packet.wrapper.client.PacketPlayClientFlying;
 import cc.ghast.packet.wrapper.mc.PlayerEnums;
@@ -72,7 +73,7 @@ public final class ActionTracker extends Tracker {
                 // Only players are looked up. The checks that use the target only handle players.
                 this.target = null;
 
-                for (final Player player : Bukkit.getOnlinePlayers()) {
+                for (final Player player : Compat.onlinePlayers()) {
                     if (player.getEntityId() == wrapper.getEntityId()) {
                         this.target = player;
                         break;

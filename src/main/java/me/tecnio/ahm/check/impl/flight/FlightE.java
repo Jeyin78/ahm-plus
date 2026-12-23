@@ -1,5 +1,6 @@
 package me.tecnio.ahm.check.impl.flight;
 
+import me.tecnio.ahm.util.Compat;
 import me.tecnio.ahm.AntiHaxerman;
 import me.tecnio.ahm.check.Check;
 import me.tecnio.ahm.check.api.annotations.CheckManifest;
@@ -36,7 +37,7 @@ public final class FlightE extends Check implements PositionCheck {
         final GameMode mode = data.getPlayer().getGameMode();
 
         // Bounces, knockback, water, ladders and the like all move the player upwards by other means.
-        if (position.isTeleported() || mode == GameMode.CREATIVE || mode == GameMode.SPECTATOR
+        if (position.isTeleported() || mode == GameMode.CREATIVE || Compat.isSpectator(mode)
                 || this.ticksSinceSlime < 40
                 || data.getVelocityTracker().getTicksSinceVelocity() < 40
                 || data.getVelocityTracker().getTicksSinceExplosion() < 40

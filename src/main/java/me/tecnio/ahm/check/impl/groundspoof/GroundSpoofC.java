@@ -1,5 +1,6 @@
 package me.tecnio.ahm.check.impl.groundspoof;
 
+import me.tecnio.ahm.util.Compat;
 import me.tecnio.ahm.AntiHaxerman;
 import me.tecnio.ahm.check.Check;
 import me.tecnio.ahm.config.ConfigManager;
@@ -26,7 +27,7 @@ public final class GroundSpoofC extends Check implements PositionCheck {
 
         final Location previous = data.getPositionTracker().getLastLocation();
 
-        if (previous == null || data.getPlayer().getGameMode() == GameMode.SPECTATOR
+        if (previous == null || Compat.isSpectator(data.getPlayer().getGameMode())
                 || data.getVelocityTracker().getTicksSinceVelocity() < 20
                 || data.getVelocityTracker().getTicksSinceExplosion() < 20
                 || this.isExempt(ExemptType.JOIN, ExemptType.TELEPORT, ExemptType.FLIGHT, ExemptType.VEHICLE,

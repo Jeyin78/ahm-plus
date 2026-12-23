@@ -1,11 +1,11 @@
 package me.tecnio.ahm.check.impl.interact;
 
+import me.tecnio.ahm.util.Compat;
 import me.tecnio.ahm.AntiHaxerman;
 import me.tecnio.ahm.check.api.annotations.CheckManifest;
 import me.tecnio.ahm.config.ConfigManager;
 import me.tecnio.ahm.data.PlayerData;
 import org.bukkit.Location;
-import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -29,7 +29,7 @@ public final class InteractF extends WaterCheck {
 
         // Depth Strider lets players move much faster in water.
         final ItemStack boots = data.getPlayer().getInventory().getBoots();
-        if (boots != null) max += 0.06D * Math.min(3, boots.getEnchantmentLevel(Enchantment.DEPTH_STRIDER));
+        if (boots != null) max += 0.06D * Math.min(3, Compat.depthStrider(boots));
 
         for (final PotionEffect effect : data.getPlayer().getActivePotionEffects()) {
             if (effect.getType().equals(PotionEffectType.SPEED)) max *= 1.0D + 0.2D * (effect.getAmplifier() + 1);

@@ -1,5 +1,6 @@
 package me.tecnio.ahm.check.impl.speed;
 
+import me.tecnio.ahm.util.Compat;
 import me.tecnio.ahm.AntiHaxerman;
 import me.tecnio.ahm.check.Check;
 import me.tecnio.ahm.check.api.annotations.CheckManifest;
@@ -32,7 +33,7 @@ public final class SpeedF extends Check implements PositionCheck, TeleportSensit
 
         final GameMode mode = data.getPlayer().getGameMode();
 
-        if (mode == GameMode.CREATIVE || mode == GameMode.SPECTATOR
+        if (mode == GameMode.CREATIVE || Compat.isSpectator(mode)
                 || data.getVelocityTracker().getTicksSinceVelocity() < 20
                 || data.getVelocityTracker().getTicksSinceExplosion() < 20
                 || this.isExempt(ExemptType.JOIN, ExemptType.FLIGHT, ExemptType.VEHICLE,

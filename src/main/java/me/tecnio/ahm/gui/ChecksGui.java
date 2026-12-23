@@ -1,5 +1,6 @@
 package me.tecnio.ahm.gui;
 
+import me.tecnio.ahm.util.Compat;
 import me.tecnio.ahm.AntiHaxerman;
 import me.tecnio.ahm.check.api.CheckManager;
 import me.tecnio.ahm.check.api.annotations.CheckManifest;
@@ -16,7 +17,6 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
-import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
@@ -254,7 +254,7 @@ public final class ChecksGui implements Listener {
         meta.setDisplayName(ChatUtil.translate(name));
         meta.setLore(lines);
         // Hides damage values on weapons and armor.
-        meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
+        Compat.hideAttributes(meta);
         item.setItemMeta(meta);
 
         return item;

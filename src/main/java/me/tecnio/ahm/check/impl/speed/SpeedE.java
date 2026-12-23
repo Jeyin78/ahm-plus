@@ -1,5 +1,6 @@
 package me.tecnio.ahm.check.impl.speed;
 
+import me.tecnio.ahm.util.Compat;
 import me.tecnio.ahm.check.Check;
 import me.tecnio.ahm.check.api.annotations.CheckManifest;
 import me.tecnio.ahm.check.type.PositionCheck;
@@ -24,7 +25,7 @@ public final class SpeedE extends Check implements PositionCheck, TeleportSensit
     public void handle(final PositionUpdate update) {
         final GameMode mode = data.getPlayer().getGameMode();
 
-        final boolean exempt = mode == GameMode.CREATIVE || mode == GameMode.SPECTATOR
+        final boolean exempt = mode == GameMode.CREATIVE || Compat.isSpectator(mode)
                 || data.getVelocityTracker().getTicksSinceVelocity() < 20
                 || data.getVelocityTracker().getTicksSinceExplosion() < 20
                 || this.isExempt(ExemptType.VEHICLE, ExemptType.PISTON, ExemptType.BOAT, ExemptType.FLIGHT,

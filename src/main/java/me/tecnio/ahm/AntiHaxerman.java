@@ -1,5 +1,6 @@
 package me.tecnio.ahm;
 
+import me.tecnio.ahm.util.Compat;
 import cc.ghast.packet.PacketAPI;
 import cc.ghast.packet.PacketManager;
 import co.aikar.commands.PaperCommandManager;
@@ -69,10 +70,10 @@ public enum AntiHaxerman {
     public void start(final JavaPlugin plugin) {
         this.plugin = plugin;
 
-        if (!Bukkit.getVersion().contains("1.8.8")) {
-            logger.severe("AntiHaxerman is only compatible with 1.8.8 servers.");
-            logger.severe("AntiHaxerman is only compatible with 1.8.8 servers.");
-            logger.severe("AntiHaxerman is only compatible with 1.8.8 servers.");
+        if (!Bukkit.getVersion().contains("1.8.8") && !Bukkit.getVersion().contains("1.7.10")) {
+            logger.severe("AntiHaxerman is only compatible with 1.8.8 and 1.7.10 servers.");
+            logger.severe("AntiHaxerman is only compatible with 1.8.8 and 1.7.10 servers.");
+            logger.severe("AntiHaxerman is only compatible with 1.8.8 and 1.7.10 servers.");
 
             Bukkit.getPluginManager().disablePlugin(this.plugin);
 
@@ -129,7 +130,7 @@ public enum AntiHaxerman {
                 return;
             }
 
-            Bukkit.getOnlinePlayers().forEach(player -> {
+            Compat.onlinePlayers().forEach(player -> {
                 final PlayerData data = get(PlayerDataManager.class).get(player.getUniqueId());
                 if (data == null) return;
 
@@ -158,7 +159,7 @@ public enum AntiHaxerman {
 
             final long now = System.currentTimeMillis();
 
-            Bukkit.getOnlinePlayers().forEach(player -> {
+            Compat.onlinePlayers().forEach(player -> {
                 final PlayerData data = get(PlayerDataManager.class).get(player.getUniqueId());
                 if (data == null) return;
 
@@ -184,7 +185,7 @@ public enum AntiHaxerman {
     }
 
     private void resetViolations() {
-        Bukkit.getOnlinePlayers().forEach(player -> {
+        Compat.onlinePlayers().forEach(player -> {
             final PlayerData data = get(PlayerDataManager.class).get(player.getUniqueId());
 
             if (data != null) data.getChecks().forEach(check -> check.setViolations(0));
@@ -201,7 +202,12 @@ public enum AntiHaxerman {
 
     private void registerMetrics() {
         System.setProperty("bstats.relocatecheck", "false");
-        new Metrics(this.plugin, 11350);
+
+        try {
+            new Metrics(this.plugin, 11350);
+        } catch (final Throwable ignored) {
+            // Statistics are optional.
+        }
     }
 
     private void registerManagers() {
@@ -245,7 +251,7 @@ public enum AntiHaxerman {
             final java.util.Set<String> names = new java.util.LinkedHashSet<>();
             final java.util.Set<String> seen = new java.util.HashSet<>();
 
-            Bukkit.getOnlinePlayers().forEach(player -> {
+            Compat.onlinePlayers().forEach(player -> {
                 names.add(player.getName());
                 seen.add(player.getName().toLowerCase(java.util.Locale.ROOT));
             });

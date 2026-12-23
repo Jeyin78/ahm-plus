@@ -1,5 +1,6 @@
 package me.tecnio.ahm.alert.alert.impl;
 
+import me.tecnio.ahm.util.Compat;
 import me.tecnio.ahm.AntiHaxerman;
 import me.tecnio.ahm.alert.alert.AlertHandler;
 import me.tecnio.ahm.config.ConfigManager;
@@ -27,31 +28,41 @@ public class ThreadedAlertHandler implements AlertHandler {
 
             final ConfigManager config = AntiHaxerman.get(ConfigManager.class);
 
-            final TextComponent alertMessage = new TextComponent(fill(ChatUtil.translate(base), check, information));
+            final String plain = fill(ChatUtil.translate(base), check, information);
             final String hover = fill(ChatUtil.translate(String.join("\n", config.getAlertHover())), check, information);
-
-            if (!hover.isEmpty()) {
-                alertMessage.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
-                        new ComponentBuilder(hover).create()));
-            }
-
             final String command = config.getAlertClickCommand();
 
-            if (command != null && !command.isEmpty()) {
-                alertMessage.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND,
-                        command.replace("%player%", data.getPlayer().getName())));
-            }
+            final Object alertMessage = build(plain, hover, command, data.getPlayer().getName());
 
             final Sound sound = parseSound(config.getAlertSound());
 
             listeners.forEach(listener -> {
                 final Player player = listener.getPlayer();
 
-                player.spigot().sendMessage(alertMessage);
+                Compat.send(player, alertMessage, plain);
 
                 if (sound != null) player.playSound(player.getLocation(), sound, 1.0F, 1.0F);
             });
         });
+    }
+
+    // Null if the chat components are not available, which makes the plain text go out instead.
+    private Object build(final String text, final String hover, final String command, final String name) {
+        try {
+            final TextComponent message = new TextComponent(text);
+
+            if (!hover.isEmpty()) {
+                message.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new ComponentBuilder(hover).create()));
+            }
+
+            if (command != null && !command.isEmpty()) {
+                message.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command.replace("%player%", name)));
+            }
+
+            return message;
+        } catch (final Throwable e) {
+            return null;
+        }
     }
 
     private Sound parseSound(final String name) {

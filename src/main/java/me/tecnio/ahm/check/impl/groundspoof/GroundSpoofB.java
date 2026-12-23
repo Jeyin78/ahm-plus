@@ -1,5 +1,6 @@
 package me.tecnio.ahm.check.impl.groundspoof;
 
+import me.tecnio.ahm.util.Compat;
 import me.tecnio.ahm.check.Check;
 import me.tecnio.ahm.check.api.annotations.CheckManifest;
 import me.tecnio.ahm.check.type.PositionCheck;
@@ -23,7 +24,7 @@ public final class GroundSpoofB extends Check implements PositionCheck {
         final Location location = data.getPositionTracker().getLocation();
 
         if (location == null || !data.getPositionTracker().isOnGround()
-                || data.getPlayer().getGameMode() == GameMode.SPECTATOR
+                || Compat.isSpectator(data.getPlayer().getGameMode())
                 || this.isExempt(ExemptType.JOIN, ExemptType.FLIGHT, ExemptType.VEHICLE, ExemptType.BOAT,
                         ExemptType.PISTON, ExemptType.CHUNK)
                 || !GroundUtil.isAirBelow(location, 0.5D, 0.05D, -0.1D, -0.6D, -1.5D)) {

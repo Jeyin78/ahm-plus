@@ -1,5 +1,6 @@
 package me.tecnio.ahm.check.impl.interact;
 
+import me.tecnio.ahm.util.Compat;
 import me.tecnio.ahm.check.Check;
 import me.tecnio.ahm.check.api.annotations.CheckManifest;
 import me.tecnio.ahm.check.type.PositionCheck;
@@ -23,7 +24,7 @@ public final class InteractE extends Check implements PositionCheck {
     public void handle(final PositionUpdate update) {
         final Location location = data.getPositionTracker().getLocation();
 
-        if (location == null || data.getPlayer().getGameMode() == GameMode.SPECTATOR
+        if (location == null || Compat.isSpectator(data.getPlayer().getGameMode())
                 || data.getVelocityTracker().getTicksSinceVelocity() < 20
                 || data.getVelocityTracker().getTicksSinceExplosion() < 20
                 || this.isExempt(ExemptType.JOIN, ExemptType.TELEPORT, ExemptType.TELEPORTED_RECENTLY,

@@ -26,6 +26,8 @@ public final class FastBreakA extends Check implements PacketCheck {
     private static Method GET_WORLD_HANDLE, GET_PLAYER_HANDLE, GET_TYPE, GET_BLOCK, GET_DAMAGE;
     private static Constructor<?> POSITION;
 
+    private static boolean LEGACY;
+
     static {
         boolean available;
 
@@ -34,16 +36,31 @@ public final class FastBreakA extends Check implements PacketCheck {
             final String craft = "org.bukkit.craftbukkit." + version + ".";
             final String nms = "net.minecraft.server." + version + ".";
 
-            final Class<?> position = Class.forName(nms + "BlockPosition");
             final Class<?> world = Class.forName(nms + "World");
+            final Class<?> human = Class.forName(nms + "EntityHuman");
 
             GET_WORLD_HANDLE = Class.forName(craft + "CraftWorld").getMethod("getHandle");
             GET_PLAYER_HANDLE = Class.forName(craft + "entity.CraftPlayer").getMethod("getHandle");
-            POSITION = position.getConstructor(int.class, int.class, int.class);
-            GET_TYPE = world.getMethod("getType", position);
-            GET_BLOCK = Class.forName(nms + "IBlockData").getMethod("getBlock");
-            GET_DAMAGE = Class.forName(nms + "Block")
-                    .getMethod("getDamage", Class.forName(nms + "EntityHuman"), world, position);
+
+            Class<?> position = null;
+
+            try {
+                position = Class.forName(nms + "BlockPosition");
+            } catch (final ClassNotFoundException e) {
+                // 1.7.10 has no block positions: its methods take three ints instead.
+            }
+
+            if (position != null) {
+                POSITION = position.getConstructor(int.class, int.class, int.class);
+                GET_TYPE = world.getMethod("getType", position);
+                GET_BLOCK = Class.forName(nms + "IBlockData").getMethod("getBlock");
+                GET_DAMAGE = Class.forName(nms + "Block").getMethod("getDamage", human, world, position);
+            } else {
+                LEGACY = true;
+                GET_TYPE = world.getMethod("getType", int.class, int.class, int.class);
+                GET_DAMAGE = Class.forName(nms + "Block")
+                        .getMethod("getDamage", human, world, int.class, int.class, int.class);
+            }
 
             available = true;
         } catch (final ReflectiveOperationException | RuntimeException e) {
@@ -128,10 +145,18 @@ public final class FastBreakA extends Check implements PacketCheck {
 
         try {
             final Object world = GET_WORLD_HANDLE.invoke(data.getPlayer().getWorld());
+            final Object human = GET_PLAYER_HANDLE.invoke(data.getPlayer());
+
+            if (LEGACY) {
+                final Object block = GET_TYPE.invoke(world, x, y, z);
+
+                return (float) GET_DAMAGE.invoke(block, human, world, x, y, z);
+            }
+
             final Object position = POSITION.newInstance(x, y, z);
             final Object block = GET_BLOCK.invoke(GET_TYPE.invoke(world, position));
 
-            return (float) GET_DAMAGE.invoke(block, GET_PLAYER_HANDLE.invoke(data.getPlayer()), world, position);
+            return (float) GET_DAMAGE.invoke(block, human, world, position);
         } catch (final ReflectiveOperationException e) {
             return 0.0D;
         }

@@ -1,5 +1,6 @@
 package me.tecnio.ahm.data.tracker.impl;
 
+import me.tecnio.ahm.util.Compat;
 import ac.artemis.packet.spigot.wrappers.GPacket;
 import ac.artemis.packet.wrapper.client.PacketPlayClientFlying;
 import ac.artemis.packet.wrapper.client.PacketPlayClientPosition;
@@ -282,7 +283,7 @@ public final class PositionTracker extends Tracker {
 
             final Material material = blockBelow.getType();
 
-            this.slime |= material == Material.SLIME_BLOCK;
+            this.slime |= Compat.isSlimeBlock(material);
             this.soulSand |= material == Material.SOUL_SAND;
             this.ice |= material == Material.ICE || material == Material.PACKED_ICE;
             this.airBelow |= material == Material.AIR;

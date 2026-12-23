@@ -1,5 +1,6 @@
 package me.tecnio.ahm.command.impl;
 
+import me.tecnio.ahm.util.Compat;
 import co.aikar.commands.annotation.*;
 import co.aikar.commands.bukkit.contexts.OnlinePlayer;
 import me.tecnio.ahm.AntiHaxerman;
@@ -20,6 +21,20 @@ import java.util.List;
 
 @CommandAlias("ahm")
 public class ChecksCommand extends AntiHaxermanCommand {
+
+    // Null if the chat components are not available, which makes the plain text go out instead.
+    private Object buildHover(final String message, final List<String> hover) {
+        try {
+            final TextComponent checksFormat = new TextComponent(message);
+            final BaseComponent[] baseComponents = new ComponentBuilder(ChatUtil.translate(String.join("\n", hover))).create();
+
+            checksFormat.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, baseComponents));
+
+            return checksFormat;
+        } catch (final Throwable e) {
+            return null;
+        }
+    }
 
     @Subcommand("checks")
     @Description("View enabled checks for player")
@@ -44,15 +59,10 @@ public class ChecksCommand extends AntiHaxermanCommand {
                     (check.getPunishments().isEmpty() ? "&fEmpty" : String.join("\n", check.getPunishments()))
             );
 
-            final TextComponent checksFormat = new TextComponent(message);
-            final BaseComponent[] baseComponents = new ComponentBuilder(ChatUtil.translate(String.join("\n", hover))).create();
-
-            checksFormat.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, baseComponents));
-
             if (sender instanceof Player) {
                 final Player player1 = (Player) sender;
 
-                player1.spigot().sendMessage(checksFormat);
+                Compat.send(player1, buildHover(message, hover), message);
             } else {
                 sender.sendMessage(ChatUtil.translate(message));
             }
