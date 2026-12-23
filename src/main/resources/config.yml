@@ -67,6 +67,16 @@ checks:
       commands:
       - ban %player% Cheating
       window-ticks: 2
+    C:
+      enabled: true
+      punish: true
+      max-vl: 10
+      setback: false
+      commands:
+      - ban %player% Cheating
+      samples: 30
+      max-deviation: 0.4
+      max-delay-ticks: 4
   BedAura:
     A:
       enabled: true
@@ -169,6 +179,17 @@ checks:
       commands:
       - ban %player% Cheating
       max-distance: 6.0
+    C:
+      enabled: true
+      punish: true
+      max-vl: 5
+      setback: false
+      commands:
+      - ban %player% Cheating
+      min-gap-ms: 250
+      min-burst: 5
+      burst-window-ms: 40
+      min-distance: 1.0
   Interact:
     A:
       enabled: true
@@ -225,6 +246,13 @@ checks:
       max-speed: 0.18
       grace-ticks: 10
       buffer: 2
+    H:
+      enabled: true
+      punish: true
+      max-vl: 5
+      setback: false
+      commands:
+      - ban %player% Cheating
   NoSlow:
     A:
       enabled: true
@@ -341,6 +369,18 @@ checks:
       setback: true
       commands:
       - ban %player% Cheating
+    G:
+      enabled: true
+      punish: true
+      max-vl: 10
+      setback: false
+      commands:
+      - ban %player% Cheating
+      max-rotation: 70.0
+      max-yaw: 0.0
+      max-pitch: 0.0
+      window-ticks: 1
+      buffer: 2
   Speed:
     A:
       enabled: true

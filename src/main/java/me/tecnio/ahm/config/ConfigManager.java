@@ -37,7 +37,8 @@ public final class ConfigManager {
     private int maxPing, maxPingSeconds, sprintGraceTicks;
     private boolean pingLimitEnabled, noSlowExemptDrop;
     private int lagGapMs, lagBurst, lagWindowMs, clickSamples, clickMaxDelay;
-    private double lagDistance, maxScaffoldRotation, clickMaxDeviation;
+    private double lagDistance, maxScaffoldRotation, maxScaffoldYaw, maxScaffoldPitch, clickMaxDeviation;
+    private int scaffoldWindow, scaffoldBuffer;
     private String violationResetMessage;
     private List<String> alertHover;
 
@@ -132,6 +133,10 @@ public final class ConfigManager {
         write("checks.Hitbox.C.burst-window-ms", 40);
         write("checks.Hitbox.C.min-distance", 1.0D);
         write("checks.Scaffold.G.max-rotation", 70.0D);
+        write("checks.Scaffold.G.max-yaw", 0.0D);
+        write("checks.Scaffold.G.max-pitch", 0.0D);
+        write("checks.Scaffold.G.window-ticks", 1);
+        write("checks.Scaffold.G.buffer", 2);
         write("checks.AutoClicker.C.samples", 30);
         write("checks.AutoClicker.C.max-deviation", 0.4D);
         write("checks.AutoClicker.C.max-delay-ticks", 4);
@@ -257,6 +262,10 @@ public final class ConfigManager {
             config.set("config-version", 11);
         }
 
+        // Without this, settings that only exist in the default config inside the jar are never
+        // written to the file, so they cannot be edited (alerts, ping limit, and so on).
+        config.options().copyDefaults(true);
+
         plugin.saveConfig();
         plugin.reloadConfig();
     }
@@ -289,6 +298,10 @@ public final class ConfigManager {
         this.lagBurst = Math.max(2, config.getInt("checks.Hitbox.C.min-burst", 5));
         this.lagWindowMs = Math.max(1, config.getInt("checks.Hitbox.C.burst-window-ms", 40));
         this.lagDistance = config.getDouble("checks.Hitbox.C.min-distance", 1.0D);
+        this.maxScaffoldYaw = config.getDouble("checks.Scaffold.G.max-yaw", 0.0D);
+        this.maxScaffoldPitch = config.getDouble("checks.Scaffold.G.max-pitch", 0.0D);
+        this.scaffoldWindow = Math.max(1, Math.min(10, config.getInt("checks.Scaffold.G.window-ticks", 1)));
+        this.scaffoldBuffer = Math.max(1, config.getInt("checks.Scaffold.G.buffer", 2));
         this.maxScaffoldRotation = config.getDouble("checks.Scaffold.G.max-rotation", 70.0D);
         this.clickSamples = Math.max(10, config.getInt("checks.AutoClicker.C.samples", 30));
         this.clickMaxDeviation = config.getDouble("checks.AutoClicker.C.max-deviation", 0.4D);
