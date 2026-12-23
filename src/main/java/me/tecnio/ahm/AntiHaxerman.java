@@ -7,6 +7,7 @@ import co.aikar.commands.PaperCommandManager;
 import lombok.Getter;
 import me.tecnio.ahm.alert.AlertManager;
 import me.tecnio.ahm.check.api.CheckManager;
+import me.tecnio.ahm.command.builtin.BuiltinCommandRegistrar;
 import me.tecnio.ahm.command.impl.AlertsCommand;
 import me.tecnio.ahm.command.impl.ChecksCommand;
 import me.tecnio.ahm.command.impl.DefaultCommand;
@@ -218,7 +219,18 @@ public enum AntiHaxerman {
         install(ChecksGui.class, new ChecksGui());
         install(BrandListener.class, new BrandListener());
         install(LogManager.class, new LogManager(this.plugin.getDataFolder(), this.logger));
-        install(PaperCommandManager.class, new PaperCommandManager(this.plugin));
+
+        // The command library is not used on 1.7.10, where it does not list the commands.
+        // If it cannot start anywhere else, the built-in handler takes over.
+        if (Bukkit.getVersion().contains("1.7.10")) {
+            this.logger.info("Using the built-in command handler.");
+        } else {
+            try {
+                install(PaperCommandManager.class, new PaperCommandManager(this.plugin));
+            } catch (final Throwable e) {
+                this.logger.warning("The command library could not start (" + e + "). Using the built-in handler.");
+            }
+        }
     }
 
     private void registerConfiguration() {
@@ -243,38 +255,36 @@ public enum AntiHaxerman {
         PacketAPI.addListener(new NetworkListener());
     }
 
+    // Online players first, then anyone who only has a log file.
+    private java.util.List<String> logPlayerNames() {
+        final java.util.Set<String> names = new java.util.LinkedHashSet<>();
+        final java.util.Set<String> seen = new java.util.HashSet<>();
+
+        Compat.onlinePlayers().forEach(player -> {
+            names.add(player.getName());
+            seen.add(player.getName().toLowerCase(java.util.Locale.ROOT));
+        });
+
+        get(LogManager.class).names().forEach(name -> {
+            if (seen.add(name)) names.add(name);
+        });
+
+        return new java.util.ArrayList<>(names);
+    }
+
+    private java.util.List<String> checkNames() {
+        final java.util.List<String> names = new java.util.ArrayList<>();
+
+        get(CheckManager.class).getChecks().forEach(type -> {
+            final CheckManifest info = type.getAnnotation(CheckManifest.class);
+            names.add(info.name() + info.type());
+        });
+
+        return names;
+    }
+
     private void registerCommands() {
-        get(PaperCommandManager.class).enableUnstableAPI("help");
-
-        // Online players first, then anyone who only has a log file.
-        get(PaperCommandManager.class).getCommandCompletions().registerCompletion("logplayers", context -> {
-            final java.util.Set<String> names = new java.util.LinkedHashSet<>();
-            final java.util.Set<String> seen = new java.util.HashSet<>();
-
-            Compat.onlinePlayers().forEach(player -> {
-                names.add(player.getName());
-                seen.add(player.getName().toLowerCase(java.util.Locale.ROOT));
-            });
-
-            get(LogManager.class).names().forEach(name -> {
-                if (seen.add(name)) names.add(name);
-            });
-
-            return names;
-        });
-
-        get(PaperCommandManager.class).getCommandCompletions().registerCompletion("checks", context -> {
-            final java.util.List<String> names = new java.util.ArrayList<>();
-
-            get(CheckManager.class).getChecks().forEach(type -> {
-                final CheckManifest info = type.getAnnotation(CheckManifest.class);
-                names.add(info.name() + info.type());
-            });
-
-            return names;
-        });
-
-        Arrays.asList(
+        final java.util.List<Object> commands = Arrays.asList(
                 new DefaultCommand(),
                 new AlertsCommand(),
                 new InfoCommand(),
@@ -283,9 +293,27 @@ public enum AntiHaxerman {
                 new ReloadCommand(),
                 new LogsCommand(),
                 new SetVlCommand()
-        ).forEach(ahmCommand -> {
-            get(PaperCommandManager.class).registerCommand(ahmCommand);
-        });
+        );
+
+        final PaperCommandManager manager = this.serviceRegistry.getOrNull(PaperCommandManager.class);
+
+        if (manager == null) {
+            try {
+                BuiltinCommandRegistrar.register(commands, id -> id.equals("logplayers") ? logPlayerNames()
+                        : id.equals("checks") ? checkNames() : java.util.Collections.<String>emptyList(), this.logger);
+            } catch (final Throwable e) {
+                this.logger.severe("The commands could not be registered: " + e);
+            }
+
+            return;
+        }
+
+        manager.enableUnstableAPI("help");
+
+        manager.getCommandCompletions().registerCompletion("logplayers", context -> logPlayerNames());
+        manager.getCommandCompletions().registerCompletion("checks", context -> checkNames());
+
+        commands.forEach(manager::registerCommand);
     }
 
     private void terminateManagers() {
