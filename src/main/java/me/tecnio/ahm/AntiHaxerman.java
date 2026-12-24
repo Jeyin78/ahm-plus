@@ -7,6 +7,7 @@ import co.aikar.commands.PaperCommandManager;
 import lombok.Getter;
 import me.tecnio.ahm.alert.AlertManager;
 import me.tecnio.ahm.check.api.CheckManager;
+import me.tecnio.ahm.command.AntiHaxermanCommand;
 import me.tecnio.ahm.command.builtin.BuiltinCommandRegistrar;
 import me.tecnio.ahm.command.impl.AlertsCommand;
 import me.tecnio.ahm.command.impl.ChecksCommand;
@@ -284,7 +285,7 @@ public enum AntiHaxerman {
     }
 
     private void registerCommands() {
-        final java.util.List<Object> commands = Arrays.asList(
+        final java.util.List<AntiHaxermanCommand> commands = Arrays.asList(
                 new DefaultCommand(),
                 new AlertsCommand(),
                 new InfoCommand(),
@@ -299,7 +300,7 @@ public enum AntiHaxerman {
 
         if (manager == null) {
             try {
-                BuiltinCommandRegistrar.register(commands, id -> id.equals("logplayers") ? logPlayerNames()
+                BuiltinCommandRegistrar.register(new java.util.ArrayList<Object>(commands), id -> id.equals("logplayers") ? logPlayerNames()
                         : id.equals("checks") ? checkNames() : java.util.Collections.<String>emptyList(), this.logger);
             } catch (final Throwable e) {
                 this.logger.severe("The commands could not be registered: " + e);
