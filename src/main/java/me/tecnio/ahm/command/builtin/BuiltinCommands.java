@@ -78,6 +78,10 @@ public final class BuiltinCommands {
         this.subs.sort((a, b) -> a.name.compareTo(b.name));
     }
 
+    public int size() {
+        return this.subs.size();
+    }
+
     public boolean execute(final CommandSender sender, final String[] args) {
         if (args.length == 0 || args[0].equalsIgnoreCase("help")) {
             sendHelp(sender);

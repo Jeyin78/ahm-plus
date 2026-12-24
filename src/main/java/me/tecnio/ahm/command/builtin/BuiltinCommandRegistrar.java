@@ -47,9 +47,7 @@ public final class BuiltinCommandRegistrar {
         }, logger);
 
         try {
-            // CraftServer has a public getCommandMap() on every version this runs on.
-            final CommandMap map = (CommandMap) Bukkit.getServer().getClass().getMethod("getCommandMap")
-                    .invoke(Bukkit.getServer());
+            final CommandMap map = commandMap();
 
             map.register("antihaxerman", new Command("ahm", "AntiHaxerman commands", "/ahm", Collections.emptyList()) {
                 @Override
@@ -63,10 +61,26 @@ public final class BuiltinCommandRegistrar {
                 }
             });
 
+            logger.info("Registered /ahm with " + commands.size() + " subcommands (built-in handler).");
+
             return true;
         } catch (final ReflectiveOperationException | RuntimeException e) {
             logger.severe("Could not register /ahm: " + e);
             return false;
+        }
+    }
+
+    // Most servers have a public getCommandMap(). Some forks only have the field.
+    private static CommandMap commandMap() throws ReflectiveOperationException {
+        final Object server = Bukkit.getServer();
+
+        try {
+            return (CommandMap) server.getClass().getMethod("getCommandMap").invoke(server);
+        } catch (final NoSuchMethodException e) {
+            final java.lang.reflect.Field field = server.getClass().getDeclaredField("commandMap");
+            field.setAccessible(true);
+
+            return (CommandMap) field.get(server);
         }
     }
 }

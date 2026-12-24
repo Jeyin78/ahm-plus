@@ -84,10 +84,17 @@ public enum AntiHaxerman {
 
         registerMetrics();
         registerManagers();
+
+        // The built-in handler goes first so that /ahm exists even if a later step fails.
+        // The command library keeps its original place at the end.
+        final boolean builtin = this.serviceRegistry.getOrNull(PaperCommandManager.class) == null;
+        if (builtin) registerCommands();
+
         registerConfiguration();
         registerListeners();
         registerPacketAPI();
-        registerCommands();
+
+        if (!builtin) registerCommands();
         scheduleViolationReset();
         scheduleTransactionTimeout();
         schedulePingLimit();
